@@ -1,0 +1,225 @@
+/* ═══ Work sheets: figures, registers, pull notes (components/work) ═══════════════════════════
+ *
+ * Same drawing language as styles/diagrams.css. A figure root carries `.wk`; `components/work/Drawn.tsx` sets
+ * `data-drawn` on it when it enters view, and the entrance plays: structure draws first, then the marks land.
+ * Element classes, each with its own delay in `--d` (set inline):
+ *   .wk-draw    a stroke with pathLength="1" is drawn (stroke-dashoffset)
+ *   .wk-fade    ink fades in
+ *   .wk-grow-x  a line grows from its left end (.wk-from-right: from its right end)
+ *   .wk-grow-y  a line grows from its top end (.wk-from-bottom: from its bottom end)
+ *   .wk-drop    a small marker scales in from its centre
+ * Every hidden-before-reveal state is under html.js, screen only: without JS and in print the figures are simply
+ * finished. Under reduced motion they still draw and fade, but nothing travels. Every entrance ends by 1.4s.
+ * ═══════════════════════════════════════════════════════════════════════════════════════════════ */
+
+@keyframes wk-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ─── In an essay body ─── */
+
+@layer components {
+  /* Beat `.prose-sheet > * + *` (margin-top 1.25em): figures and registers stand off the text. */
+  .prose-sheet > :is(.work-figure, .work-register, .work-pull) {
+    margin-top: 3.5rem;
+    margin-bottom: 3.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .prose-sheet > :is(.work-figure, .work-register, .work-pull) {
+      margin-top: 5rem;
+      margin-bottom: 5rem;
+    }
+  }
+
+  /* Figures set their own type; the essay's lists and body size do not apply inside them. */
+  .prose-sheet :is(.work-figure, .work-register) {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .prose-sheet :is(.work-figure, .work-register) :is(ul, ol) {
+    list-style: none;
+    padding-left: 0;
+  }
+}
+
+/* ─── Shared ─── */
+
+.wk-grow-x {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.wk-grow-x.wk-from-right {
+  transform-origin: right center;
+}
+
+.wk-grow-y {
+  transform-box: fill-box;
+  transform-origin: center top;
+}
+
+.wk-grow-y.wk-from-bottom {
+  transform-origin: center bottom;
+}
+
+.wk-drop {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Text that breaks the lines behind it, like dimension text (the halo is the sheet's own colour). */
+.wk-halo {
+  paint-order: stroke fill;
+  stroke: var(--color-paper);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* Hero drawings: the wide layout where its box is at least 520px wide, the narrow one below, so no label is ever
+ * scaled under 9px. */
+.wk-cq {
+  container-type: inline-size;
+}
+
+.wk-cq .wk-wide {
+  display: none;
+}
+
+@container (min-width: 520px) {
+  .wk-cq .wk-wide {
+    display: block;
+  }
+
+  .wk-cq .wk-narrow {
+    display: none;
+  }
+}
+
+/* ─── ClassGrid (AD fig. 1) ─── */
+
+/* Cells above a class's cap: 1px diagonal hatch, 6px pitch. */
+.cg-hatch {
+  background-image: repeating-linear-gradient(-45deg, var(--color-line-strong) 0 1px, transparent 1px 6px);
+}
+
+.cg-chip {
+  transition:
+    background-color var(--dur-1) var(--ease-snap),
+    color var(--dur-1) var(--ease-snap),
+    border-color var(--dur-1) var(--ease-snap);
+}
+
+/* ─── WorkMap ─── */
+
+.wm-node {
+  transition: border-color var(--dur-1) var(--ease-snap);
+}
+
+.wm-node:focus-visible {
+  border-color: var(--color-ink);
+}
+
+@media (hover: hover) {
+  .wm-node:hover {
+    border-color: var(--color-ink);
+  }
+}
+
+/* ─── Entrances: on screen, for every motion preference ───
+ * As in diagrams.css: under reduced motion lines are still drawn and ink still fades in; globals.css swaps
+ * diag-drop (and diag-rise-8) for a plain fade, so nothing grows from a point or travels. */
+
+@media screen {
+  /* Hidden poses until the figure is in view */
+  html.js .wk:not([data-drawn]) .wk-fade {
+    opacity: 0;
+  }
+
+  html.js .wk:not([data-drawn]) .wk-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  html.js .wk:not([data-drawn]) .wk-grow-x {
+    transform: scaleX(0);
+  }
+
+  html.js .wk:not([data-drawn]) .wk-grow-y {
+    transform: scaleY(0);
+  }
+
+  html.js .wk:not([data-drawn]) .wk-drop {
+    transform: scale(0);
+  }
+
+  html.js .wk-fig:not([data-drawn]) .wk-fig-rule {
+    transform: scaleX(0);
+  }
+
+  /* The pen draws the structure, then the ink lands. `backwards`: once landed, nothing is left on the element. */
+  html.js .wk[data-drawn] .wk-fade {
+    animation: diag-fade var(--dur-2) var(--ease-out) var(--d, 0ms) backwards;
+  }
+
+  html.js .wk[data-drawn] .wk-draw {
+    stroke-dasharray: 1;
+    animation: wk-draw var(--wk-dur, var(--dur-3)) var(--ease-draw) var(--d, 0ms) backwards;
+  }
+
+  html.js .wk[data-drawn] .wk-grow-x {
+    animation: diag-draw-x var(--wk-dur, var(--dur-2)) var(--ease-draw) var(--d, 0ms) backwards;
+  }
+
+  html.js .wk[data-drawn] .wk-grow-y {
+    animation: diag-draw-y var(--wk-dur, var(--dur-2)) var(--ease-draw) var(--d, 0ms) backwards;
+  }
+
+  html.js .wk[data-drawn] .wk-drop {
+    animation: diag-drop var(--dur-2) var(--ease-out) var(--d, 0ms) backwards;
+  }
+
+  /* A figure's header rule, like the sheet header's */
+  html.js .wk-fig[data-drawn] .wk-fig-rule {
+    animation: rule-draw var(--dur-4) var(--ease-draw) both;
+  }
+
+  /* ClassGrid: the new trace fades in behind the markers. */
+  .cg-trace-in {
+    animation: diag-fade var(--dur-2) var(--ease-out) 180ms backwards;
+  }
+}
+
+/* ─── Movement: only with motion allowed ─── */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* ClassGrid: switching profiles moves each marker along its row. */
+  .cg-pos {
+    transition: transform 360ms var(--ease-snap);
+  }
+
+  .cg-mark {
+    transition: background-color var(--dur-1) var(--ease-snap);
+  }
+
+  /* WorkMap: the arrow nudges toward the sheet it opens */
+  .wm-arrow {
+    transition: transform var(--dur-1) var(--ease-snap);
+  }
+
+  .wm-node:focus-visible .wm-arrow {
+    transform: translateX(3px);
+  }
+
+  @media (hover: hover) {
+    .wm-node:hover .wm-arrow {
+      transform: translateX(3px);
+    }
+  }
+}

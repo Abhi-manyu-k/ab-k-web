@@ -1,0 +1,81 @@
+import { Figure } from "@/components/work/Figure";
+import { PullNote } from "@/components/work/PullNote";
+import { VarianceRecovery } from "@/components/work/VarianceRecovery";
+import { BriefEffect } from "@/components/work/BriefEffect";
+
+export const metadata = {
+  number: "P-01",
+  name: "fleet-lab",
+  headline: ["A fleet where the", "truth is planted."],
+  abstract:
+    "A simulated fleet of semiconductor deposition reactors with faults planted at known places, used to hold statistics, fault detection and AI diagnosis agents to the right answer.",
+  kind: "Benchmark",
+  status: "Published",
+  started: "2026-11-14",
+  updated: "2026-11-24",
+  state: "Benchmark v2 replicated · paper in preparation",
+  metrics: [
+    { value: "100", label: "held-out fault-diagnosis cases, in five difficulty tiers" },
+    { value: "800", label: "agent runs in isolated sandboxes, every transcript audited" },
+    { value: "80%", label: "of missed faults were seen by the agent, then explained away" },
+  ],
+  lead: 2,
+  stack: ["Python", "REML mixed models", "Statistical process control", "Claude Haiku 5.5", "Claude Sonnet 5.5", "MCP"],
+  related: "autonomy-dividend",
+};
+
+## The problem
+
+Three claims are hard to check on real equipment data. That a variance decomposition has blamed the right level of the fleet. That a control chart would have caught a fault of a given size, at a false-alarm rate somebody can state. That an AI agent's root-cause analysis is right, and right for the right reasons. All three need ground truth, and real fab data are proprietary and rarely come with a verified cause.
+
+fleet-lab takes the other route: simulate a fleet in which the truth is planted, then hold every method to it. The simulator is a caricature of a fleet of MOCVD reactors (metal-organic chemical vapour deposition), not a digital twin. Every constant is an invented round number, and no real tool, recipe, fab or customer data went in. What it keeps is what makes the real problem hard: nested and crossed variance, closed control loops that hide the faulty sensor, maintenance cycles that put saw-teeth and steps into healthy data, and faults that leave most signals untouched.
+
+## Planting variance, and getting it back
+
+Sites hold tools, tools hold chambers, a chamber runs a susceptor with six wafer pockets, and every wafer is measured at nine points. A staged REML fit recovers the lower levels of that hierarchy almost exactly.
+
+<Figure
+  n="1"
+  title="Planted and recovered"
+  caption="Standard deviation of photoluminescence wavelength at each level of the fleet, as planted and as recovered by the staged REML fit. 6 sites × 4 tools × 3 chambers × 40 runs, one seed. The four lowest levels land within 2 % of the planted value."
+>
+  <VarianceRecovery />
+</Figure>
+
+The top level is the honest surprise. With six sites, the site component came back at 1 % of its planted value. That is sampling behaviour, not a bug: a variance estimated from six levels has a relative standard error near 60 %. The tests are built around it instead of hiding it.
+
+The same discipline applies to fault detection. Textbook control charts on raw heater power alarm on 77 % of fault-free runs, because healthy data saw-tooth with every chamber clean. Indexed by runs since clean, part age and susceptor, the rate falls to 4 %. And with 20 reference runs and about 90 features, Hotelling's T² does not over-alarm, it goes blind: 0.0 % alarms at a nominal 1 %. Shrinking the covariance estimate restores 1.3 %.
+
+## Diagnosis agents, held to the truth
+
+The first version of the diagnosis benchmark was too easy. A rule-based agent, Claude Haiku 5.5 and Claude Sonnet 5.5 all passed 24 of 25 cases and all missed the same one; a tool that matched fault signatures had turned diagnosis into a table lookup.
+
+Version 2 removes every tool that returns a verdict and keeps only measurements. It draws 100 held-out cases from a secret seed, in five difficulty tiers that include confounded and fault-free cases. Of 853 runs launched in isolated sandboxes, 800 passed a strict transcript audit and were scored. A pass means the right cause in the right chamber.
+
+<Figure
+  n="2"
+  title="What a one-page brief does"
+  caption="Pass rate on 100 held-out cases with 95 % case-bootstrap intervals. Brief conditions pooled over two repeats. The brief lifts the smaller model far more than the larger one (difference 14 points [5, 23], replicated). Without it, neither model beats the rule baseline."
+>
+  <BriefEffect />
+</Figure>
+
+A one-page domain brief lifts the smaller model by 22.5 points and the larger by 8.5. The ranking between the two models did not hold its size: with the brief, Haiku led Sonnet by 10 points, then by 4 on the repeat.
+
+<PullNote label="Finding">The models miss faults they have already seen.</PullNote>
+
+In about 80 % of missed faults, the agent's rationale discusses the change in the faulted chamber and then explains it away: as noise, as normal wander, or as the effect of a maintenance event logged at the same run. Faults that were never looked at are rare. Two pre-registered prompt fixes, one asking for thoroughness and one asking the agent to check that a benign explanation accounts for the size of a change, did not clearly help. Stated confidence barely predicts a pass (AUROC 0.52 to 0.66), and the same model on the same case reaches the same outcome only 85 to 87 % of the time.
+
+An LLM judge reads every rationale as well. On its calibration set it disagreed with the construction labels three times out of 156. On reading the three, the judge was right and the labels were wrong.
+
+## Why it matters for autonomy
+
+These are the numbers an autonomy decision needs and rarely has. An agent that sees a fault and talks itself out of it will not be caught by asking for its confidence, and a benchmark near its ceiling says nothing about the hard cases. fleet-lab's error rates now calibrate the agent in [The Autonomy Dividend](/work/autonomy-dividend).
+
+## What it cannot tell you
+
+It is a simulation with invented constants. It shows how methods and agents behave when the structure of the problem is right. It does not say how often a real reactor drifts, or what a real fab would gain. Two models in one domain is a small sample.
+
+## On the bench now
+
+A synthetic product-lifecycle record for the same fleet: parts, bills of material with effectivity, change orders, and the as-built and as-maintained configuration of every serial number, behind a read-only MCP server. Four part revisions are planted as the root causes of field failures. A reference agent finds every affected serial on 60 change-impact cases and ranks the planted revision first in 10 of 12.

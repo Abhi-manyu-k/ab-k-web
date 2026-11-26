@@ -18,6 +18,7 @@ Built with Next.js (App Router, static export), Tailwind CSS, and Lucide React. 
 - `content/writing/*.mdx` — essays (MDX). Each exports `metadata` (`number`, `title`, `abstract`, `topic`, `status`, `date`).
   Only `status: "Published"` essays with a `date` are built in production; drafts are excluded from pages, RSS and sitemap.
   Preview drafts with `npm run dev` or `SHOW_DRAFTS=true npm run build` (always `noindex`).
+- `content/work/*.mdx` — project sheets (same `metadata` + draft rules as essays; see `lib/work.ts`).
 - Feed: `/rss.xml` · Sitemap: `/sitemap.xml`
 - Fonts are self-hosted (`app/fonts`, `public/fonts`) — no request to Google at build or run time.
 - Redirects (`/services` → `/framework`, `/case-studies` → `/about#track-record`) live in `netlify.toml`.

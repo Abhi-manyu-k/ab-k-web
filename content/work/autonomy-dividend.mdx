@@ -1,0 +1,79 @@
+import { Figure } from "@/components/work/Figure";
+import { ClassGrid } from "@/components/work/ClassGrid";
+import { HypothesisRegister } from "@/components/work/HypothesisRegister";
+import { CalibrationShift } from "@/components/work/CalibrationShift";
+
+export const metadata = {
+  number: "P-02",
+  name: "The Autonomy Dividend",
+  headline: ["What is a step of autonomy", "worth?"],
+  abstract:
+    "A simulation study of what each level of service-agent autonomy is worth and what it risks, for capital-equipment field service under contract.",
+  kind: "Simulation study",
+  status: "Published",
+  started: "2026-11-15",
+  updated: "2026-11-25",
+  state: "Simulator built · experiments not yet run",
+  metrics: [
+    { value: "9", label: "classes of service action, each given its own level of autonomy" },
+    { value: "8", label: "hypotheses written down before any run, each with the result that would disprove it" },
+    { value: "87", label: "parameters, each labelled as sourced or guessed" },
+  ],
+  lead: 1,
+  stack: ["Python", "Discrete-event simulation", "SEMI E10 accounting", "Claude Code"],
+  related: "fleet-lab",
+};
+
+## The question
+
+Service organisations are deciding how far to let AI agents act on equipment. Frameworks such as [ABK-AL](/framework) say which controls each level of autonomy needs. None says what a level is worth, or what it risks.
+
+This study answers that with a simulation: 100 capital-equipment tools under service contract, their faults, field engineers, approvers and spare parts, and an AI service agent that is sometimes wrong. The output is measured four ways: equipment availability under SEMI E10 accounting, cost to serve, contract margin under four contract types, and the rare severe incident.
+
+## Autonomy is set per action
+
+An agent does not have one level. Exporting a log and releasing a tool back to production carry very different risks, so the study gives each of nine classes of service action its own level, with a hard cap where the consequence is irreversible or belongs to the customer.
+
+<Figure
+  n="1"
+  title="Autonomy per action class"
+  caption="Nine classes of service action against the five ABK-AL levels. Hatched cells lie above the cap for that class. Choose a profile to see the level it sets for each class; the uncapped profile exists only as a counterfactual, to measure what the caps are worth."
+>
+  <ClassGrid />
+</Figure>
+
+## Eight bets, written down first
+
+Each hypothesis states the result that would disprove it, and each will be reported whichever way it falls. None has been tested yet.
+
+<HypothesisRegister />
+
+## What fleet-lab changed
+
+The agent's error model is calibrated on [fleet-lab](/work/fleet-lab), a benchmark of diagnosis agents on a simulated fleet where the right answer is known. The calibration moved three assumptions, all in the same direction: the base case was optimistic.
+
+<Figure
+  n="2"
+  title="Assumed and measured"
+  caption="Three inputs of the agent error model, as first assumed and as measured on fleet-lab benchmark v2: 100 held-out cases, Claude Haiku 5.5 and Claude Sonnet 5.5 with a one-page domain brief. A confidence AUROC of 0.5 is chance."
+>
+  <CalibrationShift />
+</Figure>
+
+Confidence barely separates right answers from wrong ones, so a confidence floor at L3 will do much less than the plan assumed. And most errors are misses, not false alarms: the agent sees the change and explains it away.
+
+## Built at L2
+
+The study was specified as twelve work packages for AI coding agents, each with its interfaces and acceptance tests, and every merge is reviewed by me. Eleven are merged: the event engine, the level paths, the agent error model, an enforcement gateway with 45 conformance tests, contracts and costs, validation, the experiment runner, sensitivity analysis, a live-agent harness, and an interactive explainer. The twelfth is the paper.
+
+## The main weakness, stated plainly
+
+Fewer than one in five parameters has a public source. The rest are labelled guesses with wide ranges. The study can show which unknowns decide the answer, and how the levels compare under stated conditions. It cannot produce a money figure for any real fleet, and will not present one. Results will be given in percentage points of uptime and percent of service fee, with the conditions attached.
+
+## When it stops
+
+Seven stop criteria are fixed in advance. The decisive one comes early: if two guessed inputs explain 90 % of the result, the full study is replaced by a short paper and a calculator. That is the likeliest of the seven to trigger, and the plan yields something useful either way.
+
+## Next
+
+Run the experiments, then a conference paper and an interactive explainer on this site, with every number on the page bound to a results file.

@@ -3,6 +3,7 @@ import { NotesSection } from "@/components/sections/NotesSection";
 import { SituationSection } from "@/components/sections/SituationSection";
 import { PracticesSection } from "@/components/sections/PracticesSection";
 import { AutonomySection } from "@/components/sections/AutonomySection";
+import { WorkSection } from "@/components/sections/WorkSection";
 import { TrackRecordSection } from "@/components/sections/TrackRecordSection";
 import { CTASection } from "@/components/sections/CTASection";
 import { pageMetadata } from "@/lib/metadata";
@@ -22,7 +23,8 @@ export default function HomePage() {
       <SituationSection />
       <PracticesSection />
       <AutonomySection />
-      <TrackRecordSection />
+      <WorkSection />
+      <TrackRecordSection sheet="06" />
       <CTASection />
     </>
   );

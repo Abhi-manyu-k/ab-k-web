@@ -68,7 +68,10 @@ export function Header() {
                   active ? "text-ink" : "text-ink-2",
                 )}
               >
-                <span className={cn("nav-idx text-[9px]", active ? "text-signal" : "text-muted")}>0{i + 1}</span>
+                {/* Six items only fit at md without their numbers; the numbers return at lg. */}
+                <span className={cn("nav-idx hidden text-[9px] lg:inline", active ? "text-signal" : "text-muted")}>
+                  0{i + 1}
+                </span>
                 {link.label}
                 <span aria-hidden="true" className="nav-bar" />
               </Link>

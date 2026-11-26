@@ -2,6 +2,7 @@
 @import "./styles/hero.css";
 @import "./styles/diagrams.css";
 @import "./styles/xray.css";
+@import "./styles/work.css";
 
 /* ─── Motion tokens: every movement is a pen stroke, ink landing, or an instrument responding ─── */
 :root {

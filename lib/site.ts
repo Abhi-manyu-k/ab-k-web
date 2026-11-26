@@ -20,6 +20,7 @@ export const siteConfig = {
 
 export const navLinks = [
   { href: "/framework", label: "Framework" },
+  { href: "/work", label: "Work" },
   { href: "/governance", label: "Governance" },
   { href: "/writing", label: "Writing" },
   { href: "/talks", label: "Talks" },
