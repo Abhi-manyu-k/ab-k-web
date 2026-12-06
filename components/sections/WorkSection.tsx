@@ -22,29 +22,29 @@ export async function WorkSection() {
               <span className="phrase">Testing the</span> <em>staircase.</em>
             </>
           }
-          intro="The framework says what each level of autonomy needs. Two research projects measure the rest: how often agents are wrong, and what each level is worth."
+          intro="The framework says what each level of autonomy needs. Three research projects measure the rest: how agents fail on a ticket, what happens when those failures enter fleet memory, and what each level is worth."
         />
 
         {/* No boxes: each entry hangs from a hairline and lands in turn. */}
-        <div className="mt-20 grid gap-16 lg:grid-cols-2 lg:gap-x-16">
+        <div className="mt-20 grid gap-16 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-12">
           {work.map((w, i) => {
             const lead = w.metrics[w.lead];
             return (
-              <Reveal stagger delay={i * 120} key={w.slug}>
-                <Link href={`/work/${w.slug}`} className="group block border-t rule pt-6">
+              <Reveal stagger delay={i * 120} key={w.slug} className="h-full">
+                <Link href={`/work/${w.slug}`} className="group flex h-full flex-col border-t rule pt-6">
                   <span className="flex justify-between font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
                     <span>{w.number}</span>
                     <span>{w.kind}</span>
                   </span>
-                  <h3 className="serif mt-10 text-3xl text-ink lg:text-4xl">{w.name}</h3>
+                  <h3 className="serif mt-10 text-2xl text-ink lg:text-3xl">{w.name}</h3>
                   <p className="mt-4 max-w-md text-ink-2">{w.abstract}</p>
                   {lead && (
-                    <>
-                      <p className="display mt-12 text-6xl text-ink lg:text-7xl">
+                    <div className="mt-auto pt-12">
+                      <p className="display text-6xl text-ink lg:text-7xl">
                         <CountUp value={lead.value} />
                       </p>
-                      <p className="mt-3 max-w-xs text-sm text-muted">{lead.label}</p>
-                    </>
+                      <p className="mt-3 max-w-xs text-sm text-muted lg:min-h-[4.25rem]">{lead.label}</p>
+                    </div>
                   )}
                   <span className="note mt-10 inline-flex items-center gap-2 !text-ink">
                     Read the sheet

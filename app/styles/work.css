@@ -205,7 +205,22 @@
   }
 
   .cg-mark {
-    transition: background-color var(--dur-1) var(--ease-snap);
+    transition:
+      background-color var(--dur-1) var(--ease-snap),
+      border-color var(--dur-1) var(--ease-snap);
+  }
+
+  /* StatusAblation: toggling the status key slides each repeat marker along the 0.50–1.00 rail. */
+  .sa-pos {
+    transition: left 360ms var(--ease-snap);
+  }
+
+  /* ContractExternality: switching contract, governance, or source glides bars smoothly. */
+  .ce-bar {
+    transition:
+      left 320ms var(--ease-snap),
+      width 320ms var(--ease-snap),
+      background-color var(--dur-1) var(--ease-snap);
   }
 
   /* WorkMap: the arrow nudges toward the sheet it opens */
