@@ -12,8 +12,8 @@ export const metadata = {
   kind: "Simulation study",
   status: "Published",
   started: "2026-11-15",
-  updated: "2026-11-25",
-  state: "Simulator built · experiments not yet run",
+  updated: "2026-12-06",
+  state: "Scaled run complete · full-scale sensitivity pass next",
   metrics: [
     { value: "9", label: "classes of service action, each given its own level of autonomy" },
     { value: "8", label: "hypotheses written down before any run, each with the result that would disprove it" },
@@ -44,9 +44,11 @@ An agent does not have one level. Exporting a log and releasing a tool back to p
 
 ## Eight bets, written down first
 
-Each hypothesis states the result that would disprove it, and each will be reported whichever way it falls. None has been tested yet.
+Each hypothesis states the result that would disprove it, and each is reported whichever way it falls. The scaled simulation run has now scored all eight.
 
 <HypothesisRegister />
+
+Five of the eight hypotheses held up in the scaled run (H2, H3, H4, H6 and H8), two were falsified (H5 and H7), and one was inconclusive (H1). A full-scale sensitivity pass is still needed to test the main stop criterion — whether two guessed inputs explain 90 % of the answer. The H7 falsification also clarifies what makes a fleet tail dangerous: short random error bursts are absorbed by the L2 caps (1.04× tail loss), whereas persistent archive poisoning in [fleet-memory](/work/fleet-memory) roughly doubles severe-incident tail loss and triggers kill switches twice a year in the same simulator.
 
 ## What fleet-lab changed
 
@@ -60,7 +62,7 @@ The agent's error model is calibrated on [fleet-lab](/work/fleet-lab), a benchma
   <CalibrationShift />
 </Figure>
 
-Confidence barely separates right answers from wrong ones, so a confidence floor at L3 will do much less than the plan assumed. And most errors are misses, not false alarms: the agent sees the change and explains it away.
+Confidence barely separates right answers from wrong ones, so a confidence floor at L3 will do much less than the plan assumed. And most errors are misses, not false alarms: the agent sees the change and explains it away. The companion study [fleet-memory](/work/fleet-memory) tests what happens when those missed faults accumulate in a ticket archive, and separates availability-only contracts from risk-sharing contracts.
 
 ## Built at L2
 
@@ -76,4 +78,4 @@ Seven stop criteria are fixed in advance. The decisive one comes early: if two g
 
 ## Next
 
-Run the experiments, then a conference paper and an interactive explainer on this site, with every number on the page bound to a results file.
+Complete the full-scale sensitivity pass to close the stop criteria, then publish a conference paper and an interactive explainer on this site, with every number on the page bound to a results file.

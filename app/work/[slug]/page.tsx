@@ -10,6 +10,7 @@ import { SheetSwitch } from "@/components/ui/SheetSwitch";
 import { CTASection } from "@/components/sections/CTASection";
 import { DividendDrawing } from "@/components/work/DividendDrawing";
 import { FleetDrawing } from "@/components/work/FleetDrawing";
+import { MemoryDrawing } from "@/components/work/MemoryDrawing";
 import { pageMetadata } from "@/lib/metadata";
 import { siteConfig } from "@/lib/site";
 import { fmt, getVisibleWork, isPublished } from "@/lib/work";
@@ -46,6 +47,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 const heroFigures: Record<string, ReactNode> = {
   "fleet-lab": <FleetDrawing />,
   "autonomy-dividend": <DividendDrawing />,
+  "fleet-memory": <MemoryDrawing />,
 };
 
 export default async function WorkSheetPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -79,9 +81,15 @@ export default async function WorkSheetPage({ params }: { params: Promise<{ slug
     ["Updated", fmt(work.updated)],
     [
       "Code",
-      <Link key="code" href="/contact" className="link">
-        On request
-      </Link>,
+      work.repo ? (
+        <a key="code" href={work.repo} target="_blank" rel="noopener noreferrer" className="link">
+          GitHub ↗
+        </a>
+      ) : (
+        <Link key="code" href="/contact" className="link">
+          On request
+        </Link>
+      ),
     ],
   ];
 
@@ -160,10 +168,21 @@ export default async function WorkSheetPage({ params }: { params: Promise<{ slug
               <div className="grid gap-y-1 border-t rule py-4 sm:grid-cols-[8rem_1fr]">
                 <dt className="note">Code</dt>
                 <dd className="text-sm text-ink-2">
-                  Private for now. Available on request:{" "}
-                  <Link href="/contact" className="link">
-                    get in touch
-                  </Link>
+                  {work.repo ? (
+                    <>
+                      Open source on{" "}
+                      <a href={work.repo} target="_blank" rel="noopener noreferrer" className="link">
+                        GitHub ↗
+                      </a>
+                    </>
+                  ) : (
+                    <>
+                      Private for now. Available on request:{" "}
+                      <Link href="/contact" className="link">
+                        get in touch
+                      </Link>
+                    </>
+                  )}
                 </dd>
               </div>
             </dl>

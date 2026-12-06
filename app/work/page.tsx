@@ -10,7 +10,7 @@ import { getVisibleWork, isPublished } from "@/lib/work";
 export const metadata = pageMetadata({
   title: "Work",
   description:
-    "Research projects by Abhimanyu Kanwar: fleet-lab, a benchmark of AI diagnosis agents on a simulated fleet with planted faults, and The Autonomy Dividend, a simulation of what each level of agent autonomy is worth.",
+    "Research projects by Abhimanyu Kanwar: fleet-lab, a benchmark of AI diagnosis agents; fleet-memory, an archive study of inherited ticket closures; and The Autonomy Dividend, a simulation of what each level of agent autonomy is worth.",
   path: "/work",
 });
 
@@ -76,8 +76,9 @@ export default async function WorkPage() {
           <Reveal>
             <h2 className="note !text-ink">How the pieces fit</h2>
             <p className="lead mt-4 max-w-2xl">
-              The framework sets the levels. fleet-lab measures how agents fail. The Autonomy Dividend puts a value and a
-              risk on each level.
+              The framework sets the levels. fleet-lab measures how agents fail on one ticket. fleet-memory measures
+              what happens when those failures enter the archive. The Autonomy Dividend puts a value and a risk on each
+              level.
             </p>
           </Reveal>
           <WorkMap className="mt-12" />

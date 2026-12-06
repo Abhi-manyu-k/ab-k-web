@@ -26,6 +26,8 @@ export interface WorkMeta {
   stack: string[];
   /** Slug of the other project. */
   related: string | null;
+  /** Optional public repository URL (renders a direct GitHub link instead of "On request"). */
+  repo?: string;
 }
 
 export interface Work extends WorkMeta {

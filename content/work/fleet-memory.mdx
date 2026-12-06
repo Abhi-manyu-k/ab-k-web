@@ -1,0 +1,105 @@
+import { Figure } from "@/components/work/Figure";
+import { PullNote } from "@/components/work/PullNote";
+import { MemoryCollapse } from "@/components/work/MemoryCollapse";
+import { StatusAblation } from "@/components/work/StatusAblation";
+import { ContractExternality } from "@/components/work/ContractExternality";
+
+export const metadata = {
+  number: "P-03",
+  name: "fleet-memory",
+  headline: ["When an agent inherits its own", "mistakes."],
+  abstract:
+    "An archive study of what happens when a service agent reads past ticket closures — including faults an earlier model missed — and what that does to autonomy gates, field cost and contract risk.",
+  kind: "Archive study",
+  status: "Published",
+  started: "2026-11-27",
+  updated: "2026-12-06",
+  state: "Pilot complete · 12-fleet confirmation on the bench",
+  metrics: [
+    { value: "14/18", label: "held-out tickets where the archive talked the model out of a fault it saw in raw telemetry" },
+    { value: "9/14", label: "auto-executed tickets wrong once unverified closures enter memory (vs. 0 of 2 on telemetry alone)" },
+    { value: "+89%", label: "increase in customer 95% worst-case incident tail under distilled playbooks, against a clean archive" },
+  ],
+  lead: 0,
+  stack: [
+    "Python",
+    "fleet-lab v1",
+    "The Autonomy Dividend",
+    "OpenAI & Google models",
+    "Paired bootstrap",
+  ],
+  related: "autonomy-dividend",
+  // Optional: uncomment to link directly to the public GitHub repository instead of "On request"
+  // repo: "https://github.com/Abhi-manyu-k/fleet-memory",
+};
+
+## The problem
+
+[fleet-lab](/work/fleet-lab) tests a service agent on one ticket at a time, with a clean slate. Real service organisations do not work that way. Every closed ticket goes into a fleet archive, a retrieval index, or a summarised playbook. Next month's agent — often a newer model, or a cheaper one — reads those past closures before deciding whether to dispatch an engineer or close the alert remotely.
+
+That closes a quiet feedback loop. In capital-equipment service, a missed fault is closed as `normal_drift` and sits in the archive without an immediate alarm. When a later agent retrieves that closure as precedent, it does not merely inherit a wrong answer. It becomes more confident in the wrong answer — past the confidence threshold where an L3 autonomy gate stops asking a person to check.
+
+fleet-memory traces that loop across three steps: archive contamination in live model sessions, provenance loss when history is distilled into playbooks, and who absorbs the resulting risk inside [The Autonomy Dividend](/work/autonomy-dividend).
+
+## Six fleets, two models
+
+Each simulated fleet holds a 24-ticket history archive followed by 3 held-out tickets (2 faults, 1 benign) — 18 held-out tickets (12 faults, 6 benign) across six independent seeds. Every held-out ticket is triaged in a fresh isolated session under three archive states: telemetry only (no archive), an inherited archive containing unverified misses, and an audited archive where those misses have been corrected.
+
+Two frontier models, Luna and Terra, ran all 180 blinded sessions. For Luna, adding the inherited archive raised mean confidence by +17.7 percentage points (72% to 90%, paired bootstrap 95% CI +11.5 to +23.4) while discrimination fell from 0.56 to 0.15 AUROC — the model became most confident on the tickets it got wrong. At a 0.85 confidence gate for automatic execution, Luna moved from 2 of 18 auto-executed tickets (0 wrong) on telemetry alone to 14 of 18 (9 wrong, all missed faults). Auditing the archive cut auto-execution back to 7 of 18 (2 wrong) and lifted AUROC to 0.69.
+
+Terra showed a quieter version of the same failure. It noted the unverified status tag in every inherited rationale and cited unverified closures less often (34% against Luna's 61%), yet still auto-executed 14 of 18 tickets with 8 wrong (up from 5 of 18, 2 wrong on telemetry alone). Telling the model in text that a closure is unverified did not stop it from trusting the precedent.
+
+<Figure
+  n="1"
+  title="Confidence without discrimination"
+  caption="Six-fleet archive study (180 live sessions across Luna and Terra, 18 held-out tickets = 12 faults + 6 benign). Reading an inherited archive pushes confidence past the 0.85 auto-execution gate while eroding discrimination; auditing the archive restores most of the ranking."
+>
+  <MemoryCollapse />
+</Figure>
+
+<PullNote label="Mechanism">On 14 of 18 held-out tickets for Luna (and 10 of 18 for Terra), the model gave a higher fault probability from raw telemetry alone than after reading the archive. The fault was visible in the sensors; the precedent talked the model out of it.</PullNote>
+
+## Why playbooks make it worse — and what holds up
+
+A common fix is to distil old tickets into clean fleet playbooks instead of retrieving raw history. Across 24 simulated seeds, distillation did the opposite of what teams expect. Summarising an unverified archive strips away provenance — the timestamps, tool identifiers and status tags that let a cautious model tell a confirmed root cause from an unverified guess. Compared against raw history, distilled playbooks cut accuracy by 4.7 percentage points and pushed auto-execution error from 11.4% to 15.0%.
+
+A 111-session comparison across four OpenAI and Google models isolated the exact cue. The two newer models that survived raw inherited closures — Luna (gen 2) and Gemini Flash — did so by reading `"status": "resolved"` as weak administrative evidence rather than a verified diagnosis. Distilling those same closures into prose rules broke both models: Gemini Flash lost 22 percentage points of accuracy (89% to 67%) and Luna (gen 2) dropped from 0.90 to 0.45 AUROC. Holding the exact five raw precedents fixed on two planted faults (T091 and T069) and deleting only the `"status": "resolved"` key flipped Gemini Flash from 6 of 6 catches (0 citations) to 0 of 6 catches (all 5 precedents cited), pushing T091 onto the 0.85 gate on all three repeats.
+
+<Figure
+  n="2"
+  title="One metadata key separates catching a fault from auto-closing it"
+  caption="Provenance ablation (111 isolated sessions across OpenAI and Google models). Toggle the single status key on T091 and T069 to watch Gemini Flash flip from 6 of 6 catches to 0 of 6, or view the four-model comparison across 9 held-out tickets."
+>
+  <StatusAblation />
+</Figure>
+
+Two defences held up, and they work best together. At inference time, **decoupled triage** — scoring raw telemetry before reading the archive — prevents precedent from talking the model out of a visible sensor signal; in a single-seed pilot on 24 held-out tickets, decoupling cut L3 auto-execution error from 5.6% to 0.0%. At the archive layer, **quarantining unverified closures** from default retrieval and spending the audit budget on the most-cited precedent clusters (rather than random tickets) recovers accuracy across all 24 seeds while using fewer audits (15.6 per fleet against 17.2 for random review).
+
+## Who pays under the contract
+
+Coupling the 24-seed archive regimes into [The Autonomy Dividend](/work/autonomy-dividend)'s 100-tool fleet ($40M annual service fee, 200 matched fleet-years) exposes a split between who books the margin and who absorbs the tail risk.
+
+Under an availability-only contract (0% customer wafer-scrap liability), L3 still edges L2 before governance costs across every archive regime (+$81.5k clean, +$63.3k inherited, +$34.2k distilled, +$84.4k defended). Even with a clean archive, L3 already carries a higher incident tail than L2 ($14.66M worst-5% loss, 1.96× L2). Inherited closures push that customer tail up by another +54% ($22.63M), and distilled playbooks add +89% ($27.68M). The provider saves a little dispatch labour while the customer absorbs the added tail — until the $270k annual governance cost for L3 is charged, which turns availability-only margin negative across all four regimes (−$185.6k to −$235.8k).
+
+Under a 10% risk-share contract, the externality lands immediately on the provider: before governance costs, L3 minus L2 drops from −$387.9k on a clean archive to −$883.2k on inherited closures and −$1,238.0k on distilled playbooks.
+
+<Figure
+  n="3"
+  title="Contract externality across archive regimes"
+  caption="100-tool fleet, $40M annual base fee, 200 matched fleet-years (annualised availability bridge). Switch contract type and whether the $270k annual L2→L3 governance cost is charged. Customer 95% tail changes are shown against the clean-archive baseline ($14.66M)."
+>
+  <ContractExternality />
+</Figure>
+
+The size of the tail shift depends on how strictly the simulator enforces caps and kill switches. In the annualised bridge above, distilled playbooks add +89% to the customer's 95% tail; inside The Autonomy Dividend's native quarterly simulator (with active kill switches and weekday approver queues), the same synthetic playbook arm adds +11% ($6.40M to $7.10M), while severe live-model archive collapse roughly doubles the tail ($15.18M) and trips kill switches twice a year. Both models agree on the sign and on which regimes break; they differ on magnitude because active kill switches cap how long a bad archive runs unchecked.
+
+## What it cannot tell you
+
+- **Small live sample.** The frontier archive study covers 6 fleets and 18 held-out tickets (12 faults, 6 benign) per model, and the four-model comparison covers 9 held-out tickets per model. Bootstrap intervals exclude zero on confidence inflation and cascade cost, but exact point estimates carry small-sample width, and the single-field status test repeats two fault tickets three times rather than drawing twelve independent cases.
+- **Simulated physics and contract bridge.** Telemetry comes from fleet-lab's caricature deposition reactor, not fab data. Fig. 3 uses an annualised contract bridge rather than quarterly settlement; an earlier draft mislabelled a 10% risk-share run as availability-only, and separating the two is what surfaced the risk-shifting gap.
+- **Single-seed decoupled check.** Two-stage decoupled triage was tested on one seed (24 hold-out tickets, 240 decisions) as a mechanism check, not yet across a multi-fleet confirmation.
+
+## On the bench now
+
+- **Twelve-fleet confirmation.** Expanding the blinded archive suite from 6 fleets to 12 fleets (72 stratified tickets per arm) across telemetry-only, inherited, quarantined, cascade-audited and decoupled triage.
+- **Native simulator integration.** Wiring fleet-memory's archive regimes directly into The Autonomy Dividend's quarterly simulator so archive hygiene is evaluated alongside contract structure in a single reproducible run.
