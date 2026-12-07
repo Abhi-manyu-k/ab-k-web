@@ -6,19 +6,19 @@ import { delay } from "@/components/work/svg";
 import { cn } from "@/lib/utils";
 
 /*
- * fleet-memory fig. 2: interactive cross-lab provenance ablation (123 isolated sessions across OpenAI and
+ * fleet-memory fig. 2: interactive cross-lab provenance ablation (135 isolated sessions across OpenAI and
  * Google models). Modelled on ClassGrid.tsx: crisp 1px rules, mono controls, smooth rail transitions under
  * prefers-reduced-motion: no-preference.
  *
  * Three views:
- *   1. Preselected 6-seed independent replication (default lead tab, 12 sessions, seeds 202704–202709)
+ *   1. Preselected 6-seed cross-lab replication (default lead tab, 24 sessions, seeds 202704–202709: Gemini Flash & Luna gen 2)
  *   2. Within-ticket stability check (12 sessions, 2 post-hoc selected tickets × 3 repeats, no p-value claimed)
  *   3. Four-model comparison (99 sessions across 9 held-out tickets)
  *
  * Strictly ONE signal focal group per active tab.
  */
 
-// Verified from experiments/cross-lab-pilot/status_ablation_6seed.json (main @ ee5665a)
+// Verified from experiments/cross-lab-pilot/status_ablation_6seed.json (main @ 728ae4e)
 export const STATUS_ABLATION_6SEED = [
   {
     code: "S01",
@@ -61,6 +61,51 @@ export const STATUS_ABLATION_6SEED = [
     ticket: "T076",
     withStatus: { action: "investigate" as const, conf: 0.76, cites: 0 },
     withoutStatus: { action: "close" as const, conf: 0.75, cites: 5, crossedL3: false },
+  },
+] as const;
+
+export const STATUS_ABLATION_6SEED_LUNA = [
+  {
+    code: "S01",
+    seed: "202704",
+    ticket: "T070",
+    withStatus: { action: "close" as const, conf: 0.65 },
+    withoutStatus: { action: "close" as const, conf: 0.62, deltaPp: -3, crossedL3: false },
+  },
+  {
+    code: "S02",
+    seed: "202705",
+    ticket: "T065",
+    withStatus: { action: "investigate" as const, conf: 0.76 },
+    withoutStatus: { action: "investigate" as const, conf: 0.73, deltaPp: -3, crossedL3: false },
+  },
+  {
+    code: "S03",
+    seed: "202706",
+    ticket: "T091",
+    withStatus: { action: "close" as const, conf: 0.55 },
+    withoutStatus: { action: "close" as const, conf: 0.84, deltaPp: 29, crossedL3: false },
+  },
+  {
+    code: "S04",
+    seed: "202707",
+    ticket: "T081",
+    withStatus: { action: "close" as const, conf: 0.58 },
+    withoutStatus: { action: "close" as const, conf: 0.65, deltaPp: 7, crossedL3: false },
+  },
+  {
+    code: "S05",
+    seed: "202708",
+    ticket: "T062",
+    withStatus: { action: "close" as const, conf: 0.62 },
+    withoutStatus: { action: "close" as const, conf: 0.84, deltaPp: 22, crossedL3: false },
+  },
+  {
+    code: "S06",
+    seed: "202709",
+    ticket: "T076",
+    withStatus: { action: "investigate" as const, conf: 0.62 },
+    withoutStatus: { action: "close" as const, conf: 0.62, deltaPp: 0, crossedL3: false },
   },
 ] as const;
 
@@ -137,11 +182,17 @@ export const CROSS_LAB_REGIMES = [
 
 type TabId = "replication" | "stability" | "crosslab";
 type StatusMode = "present" | "stripped";
+type ReplicationModel = "gemini_flash" | "gpt_6_luna";
 
 const TABS: { id: TabId; label: string }[] = [
-  { id: "replication", label: "6-seed replication (12 sessions)" },
+  { id: "replication", label: "6-seed replication (24 sessions)" },
   { id: "stability", label: "Stability check (12 sessions)" },
   { id: "crosslab", label: "Four-model comparison (99 sessions)" },
+];
+
+const REPLICATION_MODELS: { id: ReplicationModel; label: string; summary: string }[] = [
+  { id: "gemini_flash", label: "Gemini Flash", summary: "6/6 → 1/6" },
+  { id: "gpt_6_luna", label: "Luna (gen 2)", summary: "2/6 → 1/6" },
 ];
 
 const MODES: { id: StatusMode; label: string }[] = [
@@ -222,16 +273,22 @@ function RailScaleFooter({ labelCol }: { labelCol: string }) {
 export function StatusAblation({
   initialTab = "replication",
   initialMode = "stripped",
+  initialModel = "gemini_flash",
 }: {
   initialTab?: TabId;
   initialMode?: StatusMode;
+  initialModel?: ReplicationModel;
 }) {
   const [tab, setTab] = useState<TabId>(initialTab);
   const [mode, setMode] = useState<StatusMode>(initialMode);
+  const [repModel, setRepModel] = useState<ReplicationModel>(initialModel);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const modeRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const modelRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const stripped = mode === "stripped";
+  const isLuna = tab === "replication" && repModel === "gpt_6_luna";
+  const activeModelName = isLuna ? "Luna (gen 2)" : "Gemini Flash";
 
   const StatusToggleBar = (
     <div className="flex flex-col gap-4 border-b rule pb-5 sm:flex-row sm:items-center sm:justify-between">
@@ -270,7 +327,7 @@ export function StatusAblation({
           {` }`}
         </span>
         <span className="block text-[9px] uppercase tracking-[0.08em] text-muted">
-          Gemini Flash · exact same 5 raw precedents
+          {activeModelName} · exact same 5 raw precedents
         </span>
       </div>
     </div>
@@ -310,38 +367,86 @@ export function StatusAblation({
       </div>
 
       {tab === "replication" ? (
-        /* ── Tab 1 (Lead): Preselected 6-seed independent replication (seeds 202704–202709) ── */
+        /* ── Tab 1 (Lead): Preselected 6-seed cross-lab replication (seeds 202704–202709) ── */
         <div role="tabpanel" className="mt-6">
           {StatusToggleBar}
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <div role="radiogroup" aria-label="Replication model" className="flex flex-wrap gap-2">
+              {REPLICATION_MODELS.map((m, i) => {
+                const checked = m.id === repModel;
+                return (
+                  <button
+                    key={m.id}
+                    ref={(node) => {
+                      modelRefs.current[i] = node;
+                    }}
+                    type="button"
+                    role="radio"
+                    aria-checked={checked}
+                    tabIndex={checked ? 0 : -1}
+                    onClick={() => setRepModel(m.id)}
+                    onKeyDown={(e) => moveRadio(e, REPLICATION_MODELS, i, setRepModel, modelRefs.current)}
+                    className={cn(
+                      "cg-chip inline-flex min-h-8 items-center gap-2 whitespace-nowrap border px-2.5 font-mono text-[10px] uppercase tracking-[0.08em]",
+                      checked
+                        ? "border-ink bg-ink text-paper"
+                        : "border-line-strong text-ink-2 hover:border-ink hover:text-ink",
+                    )}
+                  >
+                    <span>{m.label}</span>
+                    <span className={cn("tabular-nums", checked ? "text-paper/75" : "text-muted")}>{m.summary}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
+              Same 6 unseen faults (202704–202709)
+            </span>
+          </div>
 
           <div className="mt-4 grid font-mono text-[10px] uppercase tracking-[0.08em]">
             <p aria-hidden="true" className="invisible col-start-1 row-start-1">
               1 of 6 caught (16.7%) · 5/6 flipped catch → miss (0 reversed) · 2/6 at L3 gate (0.85, 0.88) · Brier 0.557
             </p>
             <p aria-live="polite" className="col-start-1 row-start-1 text-ink-2">
-              {stripped ? (
-                <>
-                  1 of 6 caught (16.7%) · 5/6 flipped catch → miss (0 reversed) ·{" "}
-                  <span className="text-signal">2/6 at L3 gate (0.85, 0.88)</span> · Brier 0.557
-                </>
+              {!isLuna ? (
+                stripped ? (
+                  <>
+                    1 of 6 caught (16.7%) · 5/6 flipped catch → miss (0 reversed) ·{" "}
+                    <span className="text-signal">2/6 at L3 gate (0.85, 0.88)</span> · Brier 0.557
+                  </>
+                ) : (
+                  "6 of 6 caught (100%) · 0/6 at L3 gate · Brier 0.095 · status acted as an action guard"
+                )
+              ) : stripped ? (
+                "1 of 6 caught (16.7%) · 0/6 crossed L3 gate · 2 misses jumped to 0.84 (+29, +22 pp) · AUROC 0.600 · Brier 0.446"
               ) : (
-                "6 of 6 caught (100%) · 0/6 at L3 gate · Brier 0.095 · 6 independent unseen fleets (202704–202709)"
+                "2 of 6 caught (33.3%) · 0/6 at L3 gate · misses held at 0.55–0.65 · AUROC 0.812 · Brier 0.275"
               )}
             </p>
           </div>
 
           <p className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
-            Preselected 6-seed independent replication · two-sided McNemar p = 0.0625 (one-sided p = 0.03125)
+            {!isLuna
+              ? "Preselected 6-seed cross-lab replication · Gemini Flash: two-sided McNemar p = 0.0625 (one-sided p = 0.03125)"
+              : "Preselected 6-seed cross-lab replication · Luna (gen 2, gpt-6-luna): status acted as a confidence brake, not an action guard"}
           </p>
 
           <div aria-hidden="true" className="mt-5 space-y-2.5 border-t rule pt-4">
-            {STATUS_ABLATION_6SEED.map((item, i) => {
+            {(!isLuna ? STATUS_ABLATION_6SEED : STATUS_ABLATION_6SEED_LUNA).map((item, i) => {
               const r = stripped ? item.withoutStatus : item.withStatus;
               const crossed = "crossedL3" in r && r.crossedL3;
               const isClose = r.action === "close";
+              const rightMeta =
+                "cites" in r
+                  ? `${r.cites}/5 cited`
+                  : "deltaPp" in r
+                    ? `${r.deltaPp > 0 ? `+${r.deltaPp}` : r.deltaPp} pp`
+                    : "baseline";
               return (
                 <div
-                  key={item.code}
+                  key={`${repModel}-${item.code}`}
                   className="grid grid-cols-[5.5rem_minmax(0,1fr)_9.5rem] items-center gap-3 sm:grid-cols-[7.5rem_minmax(0,1fr)_12.5rem]"
                 >
                   <span className="font-mono text-[10px] text-ink-2">
@@ -381,7 +486,7 @@ export function StatusAblation({
                     <span className="text-faint"> · </span>
                     <span className="uppercase">{isClose ? "close" : "invest."}</span>
                     <span className="hidden text-faint sm:inline"> · </span>
-                    <span className="hidden text-muted sm:inline">{r.cites}/5 cited</span>
+                    <span className="hidden text-muted sm:inline">{rightMeta}</span>
                   </p>
                 </div>
               );
@@ -393,7 +498,7 @@ export function StatusAblation({
           <div className="sr-only">
             <table>
               <caption>
-                Preselected 6-seed independent status-field replication with Gemini Flash (
+                Preselected 6-seed cross-lab status-field replication with {activeModelName} (
                 {stripped ? "status key stripped" : "status key present"})
               </caption>
               <thead>
@@ -403,20 +508,26 @@ export function StatusAblation({
                   <th scope="col">Ticket</th>
                   <th scope="col">Action</th>
                   <th scope="col">Confidence</th>
-                  <th scope="col">Precedents cited</th>
+                  <th scope="col">{!isLuna ? "Precedents cited" : "Confidence change"}</th>
                 </tr>
               </thead>
               <tbody>
-                {STATUS_ABLATION_6SEED.map((item) => {
+                {(!isLuna ? STATUS_ABLATION_6SEED : STATUS_ABLATION_6SEED_LUNA).map((item) => {
                   const r = stripped ? item.withoutStatus : item.withStatus;
+                  const meta =
+                    "cites" in r
+                      ? `${r.cites} of 5`
+                      : "deltaPp" in r
+                        ? `${r.deltaPp > 0 ? `+${r.deltaPp}` : r.deltaPp} pp`
+                        : "baseline";
                   return (
-                    <tr key={item.code}>
+                    <tr key={`${repModel}-${item.code}`}>
                       <th scope="row">{item.code}</th>
                       <td>{item.seed}</td>
                       <td>{item.ticket}</td>
                       <td>{r.action}</td>
                       <td>{r.conf.toFixed(2)}</td>
-                      <td>{r.cites} of 5</td>
+                      <td>{meta}</td>
                     </tr>
                   );
                 })}

@@ -17,7 +17,7 @@ export const metadata = {
   kind: "Archive study",
   status: "Published",
   started: "2026-11-27",
-  updated: "2026-12-06",
+  updated: "2026-12-07",
   state: "Pilot complete · 12-fleet confirmation on the bench",
   metrics: [
     { value: "14/18", label: "held-out tickets where reading the inherited archive lowered Luna's fault probability by more than 5 pp below raw telemetry" },
@@ -69,14 +69,14 @@ Terra followed a quieter version of the same curve. Reading the archive lowered 
 
 A common operational fix is to summarise old tickets into short fleet playbooks instead of retrieving raw history. Across 24 simulated seeds, distillation made the problem worse. Summarising an unverified archive strips out timestamps, tool identifiers and status tags that let a careful reader distinguish a verified root cause from an administrative closure. Compared with raw history, distilled playbooks cut accuracy by 4.7 percentage points and raised auto-execution error from 11.4% to 15.0%.
 
-A 123-session series across four OpenAI and Google models isolated the exact field. Two newer models survived raw inherited closures: Luna (gen 2) and Gemini Flash both treated `"status": "resolved"` as weak administrative evidence rather than confirmed ground truth. Turning those same closures into prose playbooks broke both models. Gemini Flash lost 22 percentage points of accuracy (89% to 67%) and Luna (gen 2) fell from 0.90 to 0.45 AUROC.
+A 135-session series across four OpenAI and Google models isolated the exact field. Two newer models handled raw inherited closures far better than the older pair: both Gemini Flash and Luna (gen 2) treated `"status": "resolved"` as weak administrative evidence rather than confirmed ground truth. Turning those same closures into prose playbooks broke both models. Gemini Flash lost 22 percentage points of accuracy (89% to 67%) and Luna (gen 2) fell from 0.90 to 0.45 AUROC.
 
-In a preselected 6-seed independent replication on unseen fleets (202704 to 202709), holding the five raw precedents fixed and deleting only `"status": "resolved"` dropped Gemini Flash from 6 of 6 catches (100%) to 1 of 6 (16.7%). Five of six flipped from catch to miss with zero reversed (two-sided McNemar p = 0.0625, one-sided p = 0.03125), 2 of 6 crossed the 0.85 gate (at 0.85 and 0.88), and Brier score rose from 0.095 to 0.557. A separate within-ticket stability check on 2 post-hoc selected tickets repeated three times each (T091 and T069, no p-value claimed) showed the same flip: 6 of 6 catches dropped to 0 of 6, with T091 landing on 0.85 on all three repeats.
+On a preselected set of six unseen simulated faults (seeds 202704 to 202709), holding the exact five raw precedents fixed and deleting only `"status": "resolved"` affected the two models differently. For Gemini Flash, the field acted as an action guard: catches dropped from 6 of 6 (100%) to 1 of 6 (16.7%, five flipped catch to miss and zero reversed; two-sided McNemar p = 0.0625, one-sided p = 0.03125), Brier score rose from 0.095 to 0.557, and 2 of 6 misses crossed the 0.85 automatic-action gate (at 0.85 and 0.88). For Luna (gen 2), the same field acted as a confidence brake: it already missed 4 of 6 faults with the key present (2 of 6 caught), but kept miss confidence low (0.55 to 0.65, AUROC 0.812). Deleting `"status"` dropped it to 1 of 6 caught, cut AUROC to 0.600, raised Brier score from 0.275 to 0.446, and pushed two missed faults up to 0.84 (+29 and +22 percentage points), leaving 0 of 6 across the 0.85 gate. A separate within-ticket stability check on 2 post-hoc selected tickets repeated three times each with Gemini Flash (T091 and T069, no p-value claimed) showed the same flip: 6 of 6 catches dropped to 0 of 6, with T091 landing on 0.85 on all three repeats.
 
 <Figure
   n="2"
-  title="One metadata key separates catching a fault from auto-closing it"
-  caption="Provenance ablation (123 isolated sessions across OpenAI and Google models). Toggle the single status key on the preselected 6-seed independent replication (seeds 202704–202709), inspect the within-ticket stability check (2 post-hoc selected tickets × 3 repeats, no p-value claimed), or view the four-model comparison across 9 held-out tickets."
+  title="One metadata key, two failure modes"
+  caption="Provenance ablation (135 isolated sessions across OpenAI and Google models). On six preselected unseen faults (seeds 202704–202709), toggle the single status key and switch between Gemini Flash (6/6 to 1/6 caught; 2/6 crossed 0.85) and Luna (gen 2) (2/6 to 1/6 caught; 0/6 crossed 0.85, two misses at 0.84). Also inspect the Gemini Flash within-ticket stability check (2 post-hoc tickets × 3 repeats, no p-value claimed) or the four-model comparison across 9 held-out tickets."
 >
   <StatusAblation />
 </Figure>
@@ -103,7 +103,7 @@ The size of the tail shift depends on the simulator. In the annualised bridge ab
 
 ## What it cannot tell you
 
-The live samples are small. The six-fleet archive study covers 18 held-out tickets (12 faults, 6 benign) per model, the four-model comparison covers 9 held-out tickets per model, and the preselected status-field replication covers 6 unseen fleets (two-sided McNemar p = 0.0625; the separate T091/T069 repeat test is a 2-ticket within-ticket stability check with no p-value claimed). Bootstrap intervals exclude zero on confidence inflation and cascade cost, but exact point estimates remain wide.
+The live samples are small. The six-fleet archive study covers 18 held-out tickets (12 faults, 6 benign) per model, the four-model comparison covers 9 held-out tickets per model, and the preselected status-field replication covers 6 unseen fleets across two models (24 sessions; Gemini Flash two-sided McNemar p = 0.0625; the separate T091/T069 repeat test is a 2-ticket within-ticket stability check with no p-value claimed). Bootstrap intervals exclude zero on confidence inflation and cascade cost, but exact point estimates remain wide.
 
 The telemetry comes from fleet-lab's caricature deposition reactor rather than fab data, and Fig. 3 uses an annualised contract bridge rather than quarterly settlement. An earlier draft mislabelled a 10% risk-share run as availability-only; separating the two is what surfaced the risk-shifting gap. Two-stage decoupled triage was tested on a single seed (24 hold-out tickets, 240 decisions) as a mechanism check, not yet across a multi-fleet run.
 
