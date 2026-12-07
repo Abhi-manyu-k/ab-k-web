@@ -11,6 +11,12 @@ export interface WorkMeta {
   /** Plain part, italic part → <>{h[0]} <em>{h[1]}</em></> */
   headline: [string, string];
   abstract: string;
+  /** Optional one-sentence finding shown on the /work register and homepage cards. */
+  finding?: string;
+  /** Concise scope note that makes the lead finding interpretable. */
+  scope?: string;
+  /** Reading order on /work (falls back to `number` if unset). */
+  order?: number;
   kind: string; // "Benchmark"
   status: WorkStatus;
   /** ISO date (YYYY-MM-DD). */
@@ -58,7 +64,7 @@ export async function getAllWork(): Promise<Work[]> {
     .filter((f) => f.endsWith(".mdx") && !f.includes(" "))
     .map((f) => f.replace(/\.mdx$/, ""));
   const work = await Promise.all(slugs.map(load));
-  return work.sort((a, b) => a.number.localeCompare(b.number));
+  return work.sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || a.number.localeCompare(b.number));
 }
 
 /** Project sheets that may be rendered in this build. */

@@ -5,15 +5,19 @@ import { CalibrationShift } from "@/components/work/CalibrationShift";
 
 export const metadata = {
   number: "P-02",
+  order: 3,
   name: "The Autonomy Dividend",
   headline: ["What is a step of autonomy", "worth?"],
   abstract:
-    "A simulation study of what each level of service-agent autonomy is worth and what it risks, for capital-equipment field service under contract.",
+    "Exporting a log and releasing a machine back to production carry different risks. This 100-tool discrete-event simulation tests which decisions can be delegated and who pays when one goes wrong. Fewer than one in five of its 87 parameters has a public source, so every financial outcome is a conditional comparison rather than a forecast for a real fleet.",
+  finding:
+    "Exporting a log and releasing a machine back to production carry different risks. This simulation asks which decisions can be delegated and who pays when one goes wrong.",
+  scope: "100-tool simulated fleet · 8 pre-registered hypotheses · fewer than 1 in 5 of 87 parameters publicly sourced",
   kind: "Simulation study",
   status: "Published",
   started: "2026-11-15",
   updated: "2026-12-06",
-  state: "Draft scaled run complete · provisional verdicts (PR #3 open)",
+  state: "Provisional verdicts · full sensitivity pass open",
   metrics: [
     { value: "9", label: "classes of service action, each given its own level of autonomy" },
     { value: "8", label: "hypotheses written down before any run, each with the result that would disprove it" },

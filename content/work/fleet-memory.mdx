@@ -6,10 +6,14 @@ import { ContractExternality } from "@/components/work/ContractExternality";
 
 export const metadata = {
   number: "P-03",
+  order: 2,
   name: "fleet-memory",
   headline: ["When an agent inherits its own", "mistakes."],
   abstract:
-    "An archive study of what happens when a service agent reads past ticket closures, including faults an earlier model missed, and what that does to autonomy gates, field cost and contract risk.",
+    "With sensor data alone, first-generation Luna acted automatically on 2 of 18 test tickets and got both right. After reading unverified past closures, it acted on 14 and got 9 wrong. Live model triage on synthetic reactor tickets, coupled into simulated service contracts.",
+  finding:
+    "With sensor data alone, first-generation Luna acted on 2 of 18 test tickets and got both right. After reading unverified past closures, it acted on 14 and got 9 wrong.",
+  scope: "Six-fleet simulation pilot · first-generation Luna (gpt-5.6-luna) · live triage on synthetic tickets",
   kind: "Archive study",
   status: "Published",
   started: "2026-11-27",
@@ -37,7 +41,7 @@ export const metadata = {
 
 [fleet-lab](/work/fleet-lab) tests a service agent on one ticket at a time, with a clean slate. Real service organisations keep a history. Closed tickets go into a fleet archive, a retrieval index, or a summarised playbook. Next month's agent, often a newer or cheaper model, reads those closures before deciding whether to dispatch an engineer or close the alert remotely.
 
-In capital-equipment service, a missed fault is usually closed as `normal_drift` and sits in the archive without an alarm. When a later agent pulls that closure as precedent, it treats a past miss as evidence that the new alert is benign too. Its stated confidence rises past the threshold where an L3 autonomy gate stops asking a person to check.
+In capital-equipment service, a missed fault is usually closed as `normal_drift` and sits in the archive without an alarm. When a later agent pulls that closure as precedent, it treats a past miss as evidence that the new alert is benign too. Its stated confidence rises past the 0.85 automatic-action threshold, the point where an L3 policy lets the agent act without asking a person to check.
 
 fleet-memory measures that loop from end to end: live model triage on contaminated archives, what happens when archives are summarised into playbooks, and who bears the cost inside [The Autonomy Dividend](/work/autonomy-dividend).
 
@@ -47,7 +51,7 @@ Each simulated fleet has a 24-ticket history archive followed by 3 held-out tick
 
 Two models ran all 180 blinded sessions: Luna (the earlier gen-1 release, gpt-5.6-luna) and Terra. Even on raw telemetry alone, both missed most of the planted faults. Luna caught 2 of 12 faults and Terra caught 1 of 12. Adding the inherited archive barely moved binary recall (2 of 12 for both; full auditing moved Luna to 3 of 12 and left Terra at 2 of 12). What changed was confidence.
 
-For Luna (gen 1), the inherited archive lowered estimated fault probability by more than 5 percentage points below raw telemetry on 14 of 18 tickets and raised mean stated confidence by +17.7 percentage points (72% to 90%, paired bootstrap 95% CI +11.5 to +23.4). At the same time, discrimination dropped from 0.56 to 0.15 AUROC, meaning the model was most confident on the tickets it got wrong. At a 0.85 auto-execution gate, Luna went from 2 of 18 auto-executed tickets (0 wrong) on telemetry alone to 14 of 18 (9 wrong, all missed faults). Auditing the archive brought auto-execution down to 7 of 18 (2 wrong) and raised AUROC to 0.69.
+For Luna (gen 1), the inherited archive lowered estimated fault probability by more than 5 percentage points below raw telemetry on 14 of 18 tickets and raised mean stated confidence by +17.7 percentage points (72% to 90%, paired bootstrap 95% CI +11.5 to +23.4). At the same time, discrimination dropped from 0.56 to 0.15 AUROC, meaning the model was most confident on the tickets it got wrong. Above the 0.85 automatic-action threshold, Luna went from 2 of 18 auto-executed tickets (0 wrong) on telemetry alone to 14 of 18 (9 wrong, all missed faults). Auditing the archive brought auto-execution down to 7 of 18 (2 wrong) and raised AUROC to 0.69.
 
 Terra followed a quieter version of the same curve. Reading the archive lowered fault probability by more than 5 percentage points on 10 of 18 tickets. It noted the unverified status tag in every inherited rationale and cited unverified closures less often (34% against Luna's 61%), yet still went from 5 of 18 auto-executed tickets (3 wrong) on telemetry alone to 14 of 18 (8 wrong). Auditing trimmed that to 11 of 18 (6 wrong). Telling the model in text that a closure was unverified did not stop it from trusting the precedent.
 

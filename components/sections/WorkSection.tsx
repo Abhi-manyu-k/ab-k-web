@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
-import { CountUp } from "@/components/ui/CountUp";
 import { Reveal } from "@/components/ui/Reveal";
 import { SheetHeader } from "@/components/ui/SheetHeader";
 import { getPublishedWork } from "@/lib/work";
@@ -37,12 +36,10 @@ export async function WorkSection() {
                     <span>{w.kind}</span>
                   </span>
                   <h3 className="serif mt-10 text-2xl text-ink lg:text-3xl">{w.name}</h3>
-                  <p className="mt-4 max-w-md text-ink-2">{w.abstract}</p>
+                  <p className="mt-4 max-w-md text-ink-2">{w.finding ?? w.abstract}</p>
                   {lead && (
                     <div className="mt-auto pt-12">
-                      <p className="display text-6xl text-ink lg:text-7xl">
-                        <CountUp value={lead.value} />
-                      </p>
+                      <p className="display text-6xl text-ink tabular-nums lg:text-7xl">{lead.value}</p>
                       <p className="mt-3 max-w-xs text-sm text-muted lg:min-h-[4.25rem]">{lead.label}</p>
                     </div>
                   )}

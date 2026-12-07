@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/Container";
-import { CountUp } from "@/components/ui/CountUp";
 import { PageHero } from "@/components/ui/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
 import { SheetSwitch } from "@/components/ui/SheetSwitch";
@@ -107,7 +106,10 @@ export default async function WorkSheetPage({ params }: { params: Promise<{ slug
         description={work.abstract}
         figure={heroFigures[work.slug]}
       >
-        <dl className="mt-10 flex flex-wrap font-mono text-[10px] uppercase tracking-[0.08em] sm:inline-flex">
+        {work.scope && (
+          <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">{work.scope}</p>
+        )}
+        <dl className="mt-8 flex flex-wrap font-mono text-[10px] uppercase tracking-[0.08em] sm:inline-flex">
           {titleBlock.map(([k, v]) => (
             <div key={k} className="rule border-l px-4 py-2.5 first:border-l-0 first:pl-0">
               <dt className="text-muted">{k}</dt>
@@ -138,9 +140,7 @@ export default async function WorkSheetPage({ params }: { params: Promise<{ slug
                 key={m.label}
                 className="border-b rule py-8 sm:border-b-0 sm:border-r sm:px-8 sm:first:pl-0 sm:last:border-r-0"
               >
-                <p className="display text-6xl text-ink lg:text-7xl">
-                  <CountUp value={m.value} />
-                </p>
+                <p className="display text-6xl text-ink tabular-nums lg:text-7xl">{m.value}</p>
                 <p className="mt-4 max-w-xs text-sm text-muted">{m.label}</p>
               </Reveal>
             ))}
