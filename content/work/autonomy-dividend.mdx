@@ -13,7 +13,7 @@ export const metadata = {
   status: "Published",
   started: "2026-11-15",
   updated: "2026-12-06",
-  state: "Scaled run complete · full-scale sensitivity pass next",
+  state: "Draft scaled run complete · provisional verdicts (PR #3 open)",
   metrics: [
     { value: "9", label: "classes of service action, each given its own level of autonomy" },
     { value: "8", label: "hypotheses written down before any run, each with the result that would disprove it" },
@@ -44,11 +44,11 @@ An agent does not have one level. Exporting a log and releasing a tool back to p
 
 ## Eight bets, written down first
 
-Each hypothesis states the result that would disprove it, and each is reported whichever way it falls. The scaled simulation run has now scored all eight.
+Each hypothesis states the result that would disprove it, and each is reported whichever way it falls. A draft scaled simulation run has scored all eight provisionally under Bonferroni-8 correction.
 
 <HypothesisRegister />
 
-Five of the eight hypotheses held up in the scaled run (H2, H3, H4, H6 and H8), two were falsified (H5 and H7), and one was inconclusive (H1). A full-scale sensitivity pass is still needed to test the main stop criterion — whether two guessed inputs explain 90 % of the answer. The H7 falsification also clarifies what makes a fleet tail dangerous: short random error bursts are absorbed by the L2 caps (1.04× tail loss), whereas persistent archive poisoning in [fleet-memory](/work/fleet-memory) roughly doubles severe-incident tail loss and triggers kill switches twice a year in the same simulator.
+In the draft scaled run (still open in the study's results PR), five of the eight hypotheses are supported under Bonferroni-8 correction (H2, H3, H4, H6 and H8), one is falsified (H7), and two are inconclusive (H1 is undefined; H5 is falsified at the unadjusted 95 % cutoff but inconclusive after multiple-test correction). Verdicts remain provisional because the sensitivity pass ran at draft scale and could not yet evaluate the main stop criterion — whether two guessed inputs explain 90 % of the answer. The H7 falsification also clarifies what makes a fleet tail dangerous: short random error bursts are absorbed by the L2 caps (1.04× tail loss), whereas persistent archive poisoning in [fleet-memory](/work/fleet-memory) roughly doubles severe-incident tail loss and triggers kill switches twice a year in the same simulator.
 
 ## What fleet-lab changed
 

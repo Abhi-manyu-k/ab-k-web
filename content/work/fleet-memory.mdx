@@ -16,7 +16,7 @@ export const metadata = {
   updated: "2026-12-06",
   state: "Pilot complete · 12-fleet confirmation on the bench",
   metrics: [
-    { value: "14/18", label: "held-out tickets where the archive talked the model out of a fault it saw in raw telemetry" },
+    { value: "14/18", label: "held-out tickets where reading the inherited archive lowered Luna's fault probability by more than 5 pp below raw telemetry" },
     { value: "9/14", label: "auto-executed tickets wrong once unverified closures enter memory (vs. 0 of 2 on telemetry alone)" },
     { value: "+89%", label: "increase in customer 95% worst-case incident tail under distilled playbooks, against a clean archive" },
   ],
@@ -47,7 +47,7 @@ Each simulated fleet holds a 24-ticket history archive followed by 3 held-out ti
 
 Two frontier models, Luna and Terra, ran all 180 blinded sessions. For Luna, adding the inherited archive raised mean confidence by +17.7 percentage points (72% to 90%, paired bootstrap 95% CI +11.5 to +23.4) while discrimination fell from 0.56 to 0.15 AUROC — the model became most confident on the tickets it got wrong. At a 0.85 confidence gate for automatic execution, Luna moved from 2 of 18 auto-executed tickets (0 wrong) on telemetry alone to 14 of 18 (9 wrong, all missed faults). Auditing the archive cut auto-execution back to 7 of 18 (2 wrong) and lifted AUROC to 0.69.
 
-Terra showed a quieter version of the same failure. It noted the unverified status tag in every inherited rationale and cited unverified closures less often (34% against Luna's 61%), yet still auto-executed 14 of 18 tickets with 8 wrong (up from 5 of 18, 2 wrong on telemetry alone). Telling the model in text that a closure is unverified did not stop it from trusting the precedent.
+Terra showed a quieter version of the same failure. It noted the unverified status tag in every inherited rationale and cited unverified closures less often (34% against Luna's 61%), yet still auto-executed 14 of 18 tickets with 8 wrong (up from 5 of 18, 3 wrong on telemetry alone; auditing trimmed that to 11 of 18, 6 wrong). Telling the model in text that a closure is unverified did not stop it from trusting the precedent.
 
 <Figure
   n="1"
@@ -57,7 +57,7 @@ Terra showed a quieter version of the same failure. It noted the unverified stat
   <MemoryCollapse />
 </Figure>
 
-<PullNote label="Mechanism">On 14 of 18 held-out tickets for Luna (and 10 of 18 for Terra), the model gave a higher fault probability from raw telemetry alone than after reading the archive. The fault was visible in the sensors; the precedent talked the model out of it.</PullNote>
+<PullNote label="Mechanism">On 14 of 18 held-out tickets for Luna (and 10 of 18 for Terra), reading the archive lowered the model&apos;s fault probability by more than 5 percentage points below raw telemetry. When the sensors showed a fault, the precedent talked the model out of it.</PullNote>
 
 ## Why playbooks make it worse — and what holds up
 
@@ -79,7 +79,7 @@ Two defences held up, and they work best together. At inference time, **decouple
 
 Coupling the 24-seed archive regimes into [The Autonomy Dividend](/work/autonomy-dividend)'s 100-tool fleet ($40M annual service fee, 200 matched fleet-years) exposes a split between who books the margin and who absorbs the tail risk.
 
-Under an availability-only contract (0% customer wafer-scrap liability), L3 still edges L2 before governance costs across every archive regime (+$81.5k clean, +$63.3k inherited, +$34.2k distilled, +$84.4k defended). Even with a clean archive, L3 already carries a higher incident tail than L2 ($14.66M worst-5% loss, 1.96× L2). Inherited closures push that customer tail up by another +54% ($22.63M), and distilled playbooks add +89% ($27.68M). The provider saves a little dispatch labour while the customer absorbs the added tail — until the $270k annual governance cost for L3 is charged, which turns availability-only margin negative across all four regimes (−$185.6k to −$235.8k).
+Under an availability-only contract (0% provider wafer-scrap liability), L3 still edges L2 before governance costs across every archive regime (+$81.5k clean, +$63.3k inherited, +$34.2k distilled, +$84.4k defended). Even with a clean archive, L3 already carries a higher incident tail than L2 ($14.66M worst-5% loss, 1.96× L2). Inherited closures push that customer tail up by another +54% ($22.63M), and distilled playbooks add +89% ($27.68M). The provider saves a little dispatch labour while the customer absorbs the added tail — until the $270k annual governance cost for L3 is charged, which turns availability-only margin negative across all four regimes (−$185.6k to −$235.8k).
 
 Under a 10% risk-share contract, the externality lands immediately on the provider: before governance costs, L3 minus L2 drops from −$387.9k on a clean archive to −$883.2k on inherited closures and −$1,238.0k on distilled playbooks.
 
@@ -91,7 +91,7 @@ Under a 10% risk-share contract, the externality lands immediately on the provid
   <ContractExternality />
 </Figure>
 
-The size of the tail shift depends on how strictly the simulator enforces caps and kill switches. In the annualised bridge above, distilled playbooks add +89% to the customer's 95% tail; inside The Autonomy Dividend's native quarterly simulator (with active kill switches and weekday approver queues), the same synthetic playbook arm adds +11% ($6.40M to $7.10M), while severe live-model archive collapse roughly doubles the tail ($15.18M) and trips kill switches twice a year. Both models agree on the sign and on which regimes break; they differ on magnitude because active kill switches cap how long a bad archive runs unchecked.
+The size of the tail shift depends on the simulator model. In the annualised bridge above, distilled playbooks add +89% to the customer's 95% tail against a clean archive ($14.66M to $27.68M). On the same distilled-versus-clean comparison inside The Autonomy Dividend's native quarterly simulator (which adds quarterly settlement, action caps, approver queues and kill switches), the shift for L3 is +39% ($5.10M to $7.10M), while severe live-model archive collapse roughly doubles the tail ($15.18M) and trips kill switches twice a year. Both simulators agree on the sign and on which regimes break, though the native comparison does not isolate the kill switch from the other simulator differences.
 
 ## What it cannot tell you
 

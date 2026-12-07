@@ -26,9 +26,9 @@ export const ARCHIVE_SHIFTS = [
     label: "Terra · 6 fleets (18 tickets)",
     auroc: { telemetry: 0.409, inherited: 0.444, corrected: 0.588 },
     conf: { telemetry: 0.8, inherited: 0.874, corrected: 0.839 },
-    l3Count: { telemetry: 5, inherited: 14, corrected: 10 },
-    l3Wrong: { telemetry: 2, inherited: 8, corrected: 3 },
-    l3Err: { telemetry: 0.4, inherited: 0.571, corrected: 0.3 },
+    l3Count: { telemetry: 5, inherited: 14, corrected: 11 },
+    l3Wrong: { telemetry: 3, inherited: 8, corrected: 6 },
+    l3Err: { telemetry: 0.6, inherited: 0.571, corrected: 0.545 },
   },
 ] as const;
 
@@ -47,8 +47,8 @@ const description =
   "Panel A, discrimination AUROC: Luna drops from 0.56 on telemetry only to 0.15 on an inherited archive " +
   "(mean confidence rising from 72% to 90%), then recovers to 0.69 after an archive audit; Terra moves from " +
   "0.41 to 0.44 and recovers to 0.59. Panel B, error rate on tickets auto-executed at 0.85 confidence: Luna " +
-  "rises from 0% (0 of 2) to 64% (9 of 14) and falls to 29% (2 of 7) after audit; Terra moves from 40% (2 of 5) " +
-  "to 57% (8 of 14) and falls to 30% (3 of 10).";
+  "rises from 0% (0 of 2) to 64% (9 of 14) and falls to 29% (2 of 7) after audit; Terra moves from 60% (3 of 5) " +
+  "to 57% (8 of 14) and 55% (6 of 11).";
 
 interface ShiftRowProps {
   id: string;
@@ -66,6 +66,8 @@ interface ShiftRowProps {
   corAnchor?: "start" | "middle" | "end";
   telAnchor?: "start" | "middle" | "end";
   telDx?: number;
+  inhDx?: number;
+  corDx?: number;
 }
 
 function ShiftScale({
@@ -84,6 +86,8 @@ function ShiftScale({
   corAnchor = "middle",
   telAnchor = "middle",
   telDx = 0,
+  inhDx = 0,
+  corDx = 0,
 }: ShiftRowProps) {
   const collapseColor = signalCollapse ? "var(--color-signal)" : "var(--color-ink)";
   const collapseArrow = signalCollapse ? "var(--color-signal)" : "var(--color-ink-2)";
@@ -199,6 +203,7 @@ function ShiftScale({
       <g className="wk-fade" style={delay(base + 760)}>
         <Label
           x={x(inherited)}
+          dx={inhDx}
           y={Y_BOT_LABEL}
           textAnchor={inhAnchor}
           tone={signalCollapse ? "signal" : "ink"}
@@ -207,7 +212,7 @@ function ShiftScale({
         >
           {inheritedText}
         </Label>
-        <Label x={x(corrected)} y={Y_BOT_LABEL} textAnchor={corAnchor} tone="ink-2" caps={false} halo>
+        <Label x={x(corrected)} dx={corDx} y={Y_BOT_LABEL} textAnchor={corAnchor} tone="ink-2" caps={false} halo>
           {correctedText}
         </Label>
       </g>
@@ -350,7 +355,7 @@ export function MemoryCollapse() {
           <div className="wk-fade md:pt-5" style={delay(380)}>
             <p className="text-[13px] leading-snug text-ink">{terra.label}</p>
             <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
-              auto-executed: 5 → 14 → 10 of 18
+              auto-executed: 5 → 14 → 11 of 18
             </p>
           </div>
           <div className="-mt-2 px-3 md:mt-0">
@@ -360,12 +365,14 @@ export function MemoryCollapse() {
               telemetry={terra.l3Err.telemetry}
               inherited={terra.l3Err.inherited}
               corrected={terra.l3Err.corrected}
-              telemetryText="40% (2/5)"
+              telemetryText="60% (3/5)"
               inheritedText="57% (8/14)"
-              correctedText="30% (3/10)"
+              correctedText="55% (6/11)"
               telAnchor="middle"
               inhAnchor="start"
+              inhDx={6}
               corAnchor="end"
+              corDx={-6}
             />
           </div>
         </div>
