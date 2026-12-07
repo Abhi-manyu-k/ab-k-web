@@ -23,10 +23,10 @@ export default async function WorkPage() {
         eyebrow="Work"
         title={
           <>
-            Agents, held to a <em>known answer.</em>
+            Testing AI agents on <em>simulated fleets.</em>
           </>
         }
-        description="Independent research in simulated worlds whose rules are known. The framework sets the levels; fleet-lab measures how agents fail on a ticket; fleet-memory what happens when those failures enter the archive; The Autonomy Dividend what each level is worth."
+        description="Three studies of autonomous capital-equipment service where the ground truth is known: whether agents catch a planted fault, what happens when missed faults enter the ticket archive, and what each level of autonomy is worth under a service contract."
         figure={<WorkMap />}
       />
 
