@@ -58,8 +58,8 @@ export function HeroSection() {
                 Read the autonomy framework
                 <ArrowRight className="arrow h-3.5 w-3.5" aria-hidden="true" />
               </Link>
-              <Link href="/writing" className="btn btn-line">
-                Writing
+              <Link href="/work" className="btn btn-line">
+                Explore the studies
               </Link>
             </div>
           </div>

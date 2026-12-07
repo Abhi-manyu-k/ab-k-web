@@ -5,10 +5,14 @@ import { BriefEffect } from "@/components/work/BriefEffect";
 
 export const metadata = {
   number: "P-01",
+  order: 1,
   name: "fleet-lab",
   headline: ["A fleet where the", "truth is planted."],
   abstract:
-    "A simulated fleet of semiconductor deposition reactors with faults planted at known places, used to hold statistics, fault detection and AI diagnosis agents to the right answer.",
+    "Across 100 held-out fault cases and 800 audited agent runs on a simulated semiconductor reactor fleet, diagnosis agents noticed the change in the faulty chamber in about 80% of the faults they missed and explained it away.",
+  finding:
+    "In about 80% of missed faults, the agent noticed the change in the faulty chamber and explained it away.",
+  scope: "100 held-out cases · 800 audited sandbox runs · simulated semiconductor deposition fleet",
   kind: "Benchmark",
   status: "Published",
   started: "2026-11-14",
