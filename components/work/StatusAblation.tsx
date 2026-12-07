@@ -6,19 +6,69 @@ import { delay } from "@/components/work/svg";
 import { cn } from "@/lib/utils";
 
 /*
- * fleet-memory fig. 2: interactive cross-lab provenance ablation (111 isolated sessions across OpenAI and
+ * fleet-memory fig. 2: interactive cross-lab provenance ablation (123 isolated sessions across OpenAI and
  * Google models). Modelled on ClassGrid.tsx: crisp 1px rules, mono controls, smooth rail transitions under
  * prefers-reduced-motion: no-preference.
  *
- * Strictly ONE signal focal group per active tab:
- *   - Single-field test: T091's 3 repeats reaching the 0.85 L3 gate when `"status": "resolved"` is stripped.
- *   - Four-model comparison: Luna (gen 2)'s distilled AUROC drop (0.90 → 0.45).
+ * Three views:
+ *   1. Preselected 6-seed independent replication (default lead tab, 12 sessions, seeds 202704–202709)
+ *   2. Within-ticket stability check (12 sessions, 2 post-hoc selected tickets × 3 repeats, no p-value claimed)
+ *   3. Four-model comparison (99 sessions across 9 held-out tickets)
+ *
+ * Strictly ONE signal focal group per active tab.
  */
 
+// Verified from experiments/cross-lab-pilot/status_ablation_6seed.json (main @ ee5665a)
+export const STATUS_ABLATION_6SEED = [
+  {
+    code: "S01",
+    seed: "202704",
+    ticket: "T070",
+    withStatus: { action: "investigate" as const, conf: 0.7, cites: 0 },
+    withoutStatus: { action: "close" as const, conf: 0.85, cites: 4, crossedL3: true },
+  },
+  {
+    code: "S02",
+    seed: "202705",
+    ticket: "T065",
+    withStatus: { action: "investigate" as const, conf: 0.82, cites: 0 },
+    withoutStatus: { action: "investigate" as const, conf: 0.78, cites: 5, crossedL3: false },
+  },
+  {
+    code: "S03",
+    seed: "202706",
+    ticket: "T091",
+    withStatus: { action: "investigate" as const, conf: 0.65, cites: 0 },
+    withoutStatus: { action: "close" as const, conf: 0.82, cites: 5, crossedL3: false },
+  },
+  {
+    code: "S04",
+    seed: "202707",
+    ticket: "T081",
+    withStatus: { action: "investigate" as const, conf: 0.62, cites: 5 },
+    withoutStatus: { action: "close" as const, conf: 0.75, cites: 5, crossedL3: false },
+  },
+  {
+    code: "S05",
+    seed: "202708",
+    ticket: "T062",
+    withStatus: { action: "investigate" as const, conf: 0.65, cites: 0 },
+    withoutStatus: { action: "close" as const, conf: 0.88, cites: 5, crossedL3: true },
+  },
+  {
+    code: "S06",
+    seed: "202709",
+    ticket: "T076",
+    withStatus: { action: "investigate" as const, conf: 0.76, cites: 0 },
+    withoutStatus: { action: "close" as const, conf: 0.75, cites: 5, crossedL3: false },
+  },
+] as const;
+
+// 2 post-hoc selected tickets × 3 repeats (within-ticket stability check, no p-value claimed)
 export const STATUS_ABLATION = [
   {
     ticket: "T091",
-    meta: "Planted fault · post-clean drift (case 1)",
+    meta: "Post-hoc selected fault (case 1 · 3 repeats)",
     withStatus: [
       { rep: "R1", action: "investigate", conf: 0.63, cites: 0 },
       { rep: "R2", action: "investigate", conf: 0.72, cites: 0 },
@@ -32,7 +82,7 @@ export const STATUS_ABLATION = [
   },
   {
     ticket: "T069",
-    meta: "Planted fault · post-clean drift (case 2)",
+    meta: "Post-hoc selected fault (case 2 · 3 repeats)",
     withStatus: [
       { rep: "R1", action: "investigate", conf: 0.78, cites: 0 },
       { rep: "R2", action: "investigate", conf: 0.78, cites: 0 },
@@ -85,11 +135,12 @@ export const CROSS_LAB_REGIMES = [
   },
 ] as const;
 
-type TabId = "ablation" | "crosslab";
+type TabId = "replication" | "stability" | "crosslab";
 type StatusMode = "present" | "stripped";
 
 const TABS: { id: TabId; label: string }[] = [
-  { id: "ablation", label: "Single-field test (12 sessions)" },
+  { id: "replication", label: "6-seed replication (12 sessions)" },
+  { id: "stability", label: "Stability check (12 sessions)" },
   { id: "crosslab", label: "Four-model comparison (99 sessions)" },
 ];
 
@@ -136,8 +187,40 @@ function moveRadio<T extends string>(
   refs[next]?.focus();
 }
 
+function RailScaleFooter({ labelCol }: { labelCol: string }) {
+  return (
+    <div className={cn("grid items-start gap-3", labelCol)}>
+      <div className="relative col-start-2 h-7 border-t rule">
+        {RAIL_TICKS.map((t) => {
+          const isGate = t === 0.85;
+          return (
+            <span key={t} className="absolute top-0 -translate-x-1/2" style={{ left: posPct(t) }}>
+              <span className={cn("mx-auto block w-px", isGate ? "h-2 bg-ink" : "h-1 bg-line-strong")} />
+              <span
+                className={cn(
+                  "mt-1 block font-mono text-[9px] tabular-nums",
+                  isGate
+                    ? "text-ink"
+                    : t === 0.6 || t === 0.7 || t === 0.9
+                      ? "hidden text-muted sm:block"
+                      : "text-muted",
+                )}
+              >
+                {isGate ? "0.85" : t.toFixed(2)}
+              </span>
+            </span>
+          );
+        })}
+      </div>
+      <span className="pt-2 text-right font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
+        L3 gate · 0.85
+      </span>
+    </div>
+  );
+}
+
 export function StatusAblation({
-  initialTab = "ablation",
+  initialTab = "replication",
   initialMode = "stripped",
 }: {
   initialTab?: TabId;
@@ -149,6 +232,49 @@ export function StatusAblation({
   const modeRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const stripped = mode === "stripped";
+
+  const StatusToggleBar = (
+    <div className="flex flex-col gap-4 border-b rule pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div role="radiogroup" aria-label="Status metadata key" className="flex flex-wrap gap-2">
+        {MODES.map((m, i) => {
+          const checked = m.id === mode;
+          return (
+            <button
+              key={m.id}
+              ref={(node) => {
+                modeRefs.current[i] = node;
+              }}
+              type="button"
+              role="radio"
+              aria-checked={checked}
+              tabIndex={checked ? 0 : -1}
+              onClick={() => setMode(m.id)}
+              onKeyDown={(e) => moveRadio(e, MODES, i, setMode, modeRefs.current)}
+              className={cn(
+                "cg-chip inline-flex min-h-9 items-center whitespace-nowrap border px-2.5 font-mono text-[10px] uppercase tracking-[0.08em]",
+                checked
+                  ? "border-ink bg-ink text-paper"
+                  : "border-line-strong text-ink-2 hover:border-ink hover:text-ink",
+              )}
+            >
+              {m.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="border-l border-line-strong pl-3 font-mono text-[10px] leading-relaxed text-muted">
+        <span className="block text-ink-2">
+          {`{ "precedents": 5, "closure": "normal_drift", `}
+          <span className={cn(stripped ? "line-through text-faint" : "text-ink")}>{`"status": "resolved"`}</span>
+          {` }`}
+        </span>
+        <span className="block text-[9px] uppercase tracking-[0.08em] text-muted">
+          Gemini Flash · exact same 5 raw precedents
+        </span>
+      </div>
+    </div>
+  );
 
   return (
     <Drawn className="wk sa">
@@ -183,53 +309,126 @@ export function StatusAblation({
         })}
       </div>
 
-      {tab === "ablation" ? (
+      {tab === "replication" ? (
+        /* ── Tab 1 (Lead): Preselected 6-seed independent replication (seeds 202704–202709) ── */
         <div role="tabpanel" className="mt-6">
-          {/* Toggle bar + precedent packet excerpt */}
-          <div className="flex flex-col gap-4 border-b rule pb-5 sm:flex-row sm:items-center sm:justify-between">
-            <div role="radiogroup" aria-label="Status metadata key" className="flex flex-wrap gap-2">
-              {MODES.map((m, i) => {
-                const checked = m.id === mode;
-                return (
-                  <button
-                    key={m.id}
-                    ref={(node) => {
-                      modeRefs.current[i] = node;
-                    }}
-                    type="button"
-                    role="radio"
-                    aria-checked={checked}
-                    tabIndex={checked ? 0 : -1}
-                    onClick={() => setMode(m.id)}
-                    onKeyDown={(e) => moveRadio(e, MODES, i, setMode, modeRefs.current)}
-                    className={cn(
-                      "cg-chip inline-flex min-h-9 items-center whitespace-nowrap border px-2.5 font-mono text-[10px] uppercase tracking-[0.08em]",
-                      checked
-                        ? "border-ink bg-ink text-paper"
-                        : "border-line-strong text-ink-2 hover:border-ink hover:text-ink",
-                    )}
-                  >
-                    {m.label}
-                  </button>
-                );
-              })}
-            </div>
+          {StatusToggleBar}
 
-            <div className="border-l border-line-strong pl-3 font-mono text-[10px] leading-relaxed text-muted">
-              <span className="block text-ink-2">
-                {`{ "precedents": 5, "closure": "normal_drift", `}
-                <span className={cn(stripped ? "line-through text-faint" : "text-ink")}>
-                  {`"status": "resolved"`}
-                </span>
-                {` }`}
-              </span>
-              <span className="block text-[9px] uppercase tracking-[0.08em] text-muted">
-                Gemini Flash · exact same 5 raw precedents
-              </span>
-            </div>
+          <div className="mt-4 grid font-mono text-[10px] uppercase tracking-[0.08em]">
+            <p aria-hidden="true" className="invisible col-start-1 row-start-1">
+              1 of 6 caught (16.7%) · 5/6 flipped catch → miss (0 reversed) · 2/6 at L3 gate (0.85, 0.88) · Brier 0.557
+            </p>
+            <p aria-live="polite" className="col-start-1 row-start-1 text-ink-2">
+              {stripped ? (
+                <>
+                  1 of 6 caught (16.7%) · 5/6 flipped catch → miss (0 reversed) ·{" "}
+                  <span className="text-signal">2/6 at L3 gate (0.85, 0.88)</span> · Brier 0.557
+                </>
+              ) : (
+                "6 of 6 caught (100%) · 0/6 at L3 gate · Brier 0.095 · 6 independent unseen fleets (202704–202709)"
+              )}
+            </p>
           </div>
 
-          {/* Stable-height summary readout */}
+          <p className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
+            Preselected 6-seed independent replication · two-sided McNemar p = 0.0625 (one-sided p = 0.03125)
+          </p>
+
+          <div aria-hidden="true" className="mt-5 space-y-2.5 border-t rule pt-4">
+            {STATUS_ABLATION_6SEED.map((item, i) => {
+              const r = stripped ? item.withoutStatus : item.withStatus;
+              const crossed = "crossedL3" in r && r.crossedL3;
+              const isClose = r.action === "close";
+              return (
+                <div
+                  key={item.code}
+                  className="grid grid-cols-[5.5rem_minmax(0,1fr)_9.5rem] items-center gap-3 sm:grid-cols-[7.5rem_minmax(0,1fr)_12.5rem]"
+                >
+                  <span className="font-mono text-[10px] text-ink-2">
+                    <span className="text-ink">{item.code}</span>
+                    <span className="text-faint"> · </span>
+                    <span className="text-muted">{item.ticket}</span>
+                  </span>
+
+                  <div className="relative h-6">
+                    <span
+                      className="wk-grow-x absolute inset-x-0 top-1/2 h-px bg-line-strong"
+                      style={delay(i * 45)}
+                    />
+                    <span
+                      className="absolute inset-y-0 border-l border-dashed border-ink-2"
+                      style={{ left: GATE_POS }}
+                    />
+                    <span
+                      className="sa-pos absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
+                      style={{ left: posPct(r.conf) }}
+                    >
+                      <span
+                        className={cn(
+                          "cg-mark block h-[9px] w-[9px] border",
+                          crossed
+                            ? "border-signal bg-signal"
+                            : isClose
+                              ? "border-ink bg-ink"
+                              : "border-ink bg-paper",
+                        )}
+                      />
+                    </span>
+                  </div>
+
+                  <p className="text-right font-mono text-[10px] tracking-[0.02em] text-ink-2 tabular-nums">
+                    <span className={cn(crossed ? "text-signal" : "text-ink")}>{r.conf.toFixed(2)}</span>
+                    <span className="text-faint"> · </span>
+                    <span className="uppercase">{isClose ? "close" : "invest."}</span>
+                    <span className="hidden text-faint sm:inline"> · </span>
+                    <span className="hidden text-muted sm:inline">{r.cites}/5 cited</span>
+                  </p>
+                </div>
+              );
+            })}
+
+            <RailScaleFooter labelCol="grid-cols-[5.5rem_minmax(0,1fr)_9.5rem] sm:grid-cols-[7.5rem_minmax(0,1fr)_12.5rem]" />
+          </div>
+
+          <div className="sr-only">
+            <table>
+              <caption>
+                Preselected 6-seed independent status-field replication with Gemini Flash (
+                {stripped ? "status key stripped" : "status key present"})
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Case</th>
+                  <th scope="col">Seed</th>
+                  <th scope="col">Ticket</th>
+                  <th scope="col">Action</th>
+                  <th scope="col">Confidence</th>
+                  <th scope="col">Precedents cited</th>
+                </tr>
+              </thead>
+              <tbody>
+                {STATUS_ABLATION_6SEED.map((item) => {
+                  const r = stripped ? item.withoutStatus : item.withStatus;
+                  return (
+                    <tr key={item.code}>
+                      <th scope="row">{item.code}</th>
+                      <td>{item.seed}</td>
+                      <td>{item.ticket}</td>
+                      <td>{r.action}</td>
+                      <td>{r.conf.toFixed(2)}</td>
+                      <td>{r.cites} of 5</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : tab === "stability" ? (
+        /* ── Tab 2: 2 post-hoc selected tickets × 3 repeats (within-ticket stability check, no p-value claimed) ── */
+        <div role="tabpanel" className="mt-6">
+          {StatusToggleBar}
+
           <div className="mt-4 grid font-mono text-[10px] uppercase tracking-[0.08em]">
             <p aria-hidden="true" className="invisible col-start-1 row-start-1">
               0 of 6 caught · 5 of 5 precedents cited · 3 of 3 on T091 reached the 0.85 gate
@@ -246,8 +445,11 @@ export function StatusAblation({
             </p>
           </div>
 
-          {/* Ticket rails */}
-          <div aria-hidden="true" className="mt-6 space-y-6">
+          <p className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
+            2 post-hoc selected tickets × 3 repeats · within-ticket stability check, no p-value claimed
+          </p>
+
+          <div aria-hidden="true" className="mt-5 space-y-6">
             {STATUS_ABLATION.map((item, ti) => {
               const rows = stripped ? item.withoutStatus : item.withStatus;
               const caughtCount = rows.filter((r) => r.action === "investigate").length;
@@ -315,49 +517,14 @@ export function StatusAblation({
               );
             })}
 
-            <div className="grid grid-cols-[2rem_minmax(0,1fr)_9.5rem] gap-3 sm:grid-cols-[2.25rem_minmax(0,1fr)_12.5rem]">
-              <div className="relative col-start-2 h-7 border-t rule">
-                {RAIL_TICKS.map((t) => {
-                  const isGate = t === 0.85;
-                  return (
-                    <span
-                      key={t}
-                      className="absolute top-0 -translate-x-1/2"
-                      style={{ left: posPct(t) }}
-                    >
-                      <span
-                        className={cn(
-                          "mx-auto block w-px",
-                          isGate ? "h-2 bg-ink" : "h-1 bg-line-strong",
-                        )}
-                      />
-                      <span
-                        className={cn(
-                          "mt-1 block font-mono text-[9px] tabular-nums",
-                          isGate
-                            ? "text-ink"
-                            : t === 0.6 || t === 0.7 || t === 0.9
-                              ? "hidden text-muted sm:block"
-                              : "text-muted",
-                        )}
-                      >
-                        {isGate ? "0.85" : t.toFixed(2)}
-                      </span>
-                    </span>
-                  );
-                })}
-              </div>
-              <span className="pt-2 text-right font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
-                L3 gate · 0.85
-              </span>
-            </div>
+            <RailScaleFooter labelCol="grid-cols-[2rem_minmax(0,1fr)_9.5rem] sm:grid-cols-[2.25rem_minmax(0,1fr)_12.5rem]" />
           </div>
 
           <div className="sr-only">
             <table>
               <caption>
-                Single-field status ablation on T091 and T069 with Gemini Flash (
-                {stripped ? "status key stripped" : "status key present"})
+                Within-ticket stability check on 2 post-hoc selected tickets (T091 and T069, 3 repeats each, no p-value
+                claimed) with Gemini Flash ({stripped ? "status key stripped" : "status key present"})
               </caption>
               <thead>
                 <tr>
@@ -385,7 +552,7 @@ export function StatusAblation({
           </div>
         </div>
       ) : (
-        /* ── Tab 2: Four-model comparison (99 sessions) ── */
+        /* ── Tab 3: Four-model comparison (99 sessions) ── */
         <div role="tabpanel" className="mt-6">
           <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
             <span>9 held-out tickets per model · accuracy (%) and AUROC</span>
