@@ -2,24 +2,24 @@ import { Drawn } from "@/components/work/Drawn";
 import { Label, OpenArrow, delay } from "@/components/work/svg";
 
 /*
- * fleet-memory fig. 1: six-fleet archive study (180 live sessions across Luna and Terra, 18 held-out tickets =
- * 12 faults + 6 benign). Modelled on CalibrationShift.tsx: shared 0–1 horizontal scale with percentage x
- * positions so SVG labels keep their size at any width.
+ * fleet-memory fig. 1: six-fleet archive study (180 live sessions across Luna (gen 1) and Terra, 18 held-out
+ * tickets = 12 faults + 6 benign). Modelled on CalibrationShift.tsx: shared 0–1 horizontal scale with
+ * percentage x positions so SVG labels keep their size at any width.
  *
- * Two panels only: (A) discrimination AUROC with a 0.50 chance reference line, and (B) error rate on tickets
- * auto-executed at the 0.85 confidence gate (no gate line on the error-rate axis). Strictly ONE signal mark:
- * Luna's AUROC collapse (0.56 → 0.15) in Panel A.
+ * Two panels only: (A) discrimination AUROC with a 0.50 chance reference line, and (B) wrong auto-executions
+ * at the 0.85 confidence gate as a share of all 18 tickets (0/18 → 9/18 → 2/18 for Luna; 3/18 → 8/18 → 6/18
+ * for Terra). Strictly ONE signal mark: Luna's AUROC collapse (0.56 → 0.15) in Panel A.
  */
 
 export const ARCHIVE_SHIFTS = [
   {
     id: "luna",
-    label: "Luna · 6 fleets (18 tickets)",
+    label: "Luna (gen 1) · 6 fleets (18 tickets)",
     auroc: { telemetry: 0.558, inherited: 0.15, corrected: 0.691 },
     conf: { telemetry: 0.718, inherited: 0.896, corrected: 0.836 },
     l3Count: { telemetry: 2, inherited: 14, corrected: 7 },
     l3Wrong: { telemetry: 0, inherited: 9, corrected: 2 },
-    l3Err: { telemetry: 0.0, inherited: 0.643, corrected: 0.286 },
+    wrongShare: { telemetry: 0 / 18, inherited: 9 / 18, corrected: 2 / 18 },
   },
   {
     id: "terra",
@@ -28,7 +28,7 @@ export const ARCHIVE_SHIFTS = [
     conf: { telemetry: 0.8, inherited: 0.874, corrected: 0.839 },
     l3Count: { telemetry: 5, inherited: 14, corrected: 11 },
     l3Wrong: { telemetry: 3, inherited: 8, corrected: 6 },
-    l3Err: { telemetry: 0.6, inherited: 0.571, corrected: 0.545 },
+    wrongShare: { telemetry: 3 / 18, inherited: 8 / 18, corrected: 6 / 18 },
   },
 ] as const;
 
@@ -44,11 +44,12 @@ const Y_BOT_LABEL = 67;
 
 const description =
   "Six-fleet archive study across 180 live sessions on 18 held-out tickets (12 faults, 6 benign). " +
-  "Panel A, discrimination AUROC: Luna drops from 0.56 on telemetry only to 0.15 on an inherited archive " +
+  "Panel A, discrimination AUROC: Luna (gen 1) drops from 0.56 on telemetry only to 0.15 on an inherited archive " +
   "(mean confidence rising from 72% to 90%), then recovers to 0.69 after an archive audit; Terra moves from " +
-  "0.41 to 0.44 and recovers to 0.59. Panel B, error rate on tickets auto-executed at 0.85 confidence: Luna " +
-  "rises from 0% (0 of 2) to 64% (9 of 14) and falls to 29% (2 of 7) after audit; Terra moves from 60% (3 of 5) " +
-  "to 57% (8 of 14) and 55% (6 of 11).";
+  "0.41 to 0.44 and recovers to 0.59. Panel B, wrong auto-executions at the 0.85 confidence gate as a share of " +
+  "all 18 tickets: Luna (gen 1) rises from 0 of 18 (2 auto-executed) to 9 of 18 (14 auto-executed) and falls to " +
+  "2 of 18 (7 auto-executed) after audit; Terra rises from 3 of 18 (5 auto-executed) to 8 of 18 (14 auto-executed) " +
+  "and falls to 6 of 18 (11 auto-executed).";
 
 interface ShiftRowProps {
   id: string;
@@ -226,7 +227,8 @@ export function MemoryCollapse() {
   return (
     <Drawn className="wk mc" role="img" aria-labelledby="mc-title mc-desc">
       <span id="mc-title" className="sr-only">
-        Six-fleet archive study: discrimination AUROC and error rate on auto-executed tickets across archive conditions.
+        Six-fleet archive study: discrimination AUROC and wrong auto-executions out of 18 tickets across archive
+        conditions.
       </span>
       <span id="mc-desc" className="sr-only">
         {description}
@@ -323,10 +325,10 @@ export function MemoryCollapse() {
         </div>
       </div>
 
-      {/* ── Panel B: Error rate on auto-executed tickets ── */}
+      {/* ── Panel B: Wrong auto-executions as a share of all 18 tickets ── */}
       <div aria-hidden="true" className="mt-10">
         <p className="wk-fade border-b rule pb-2 font-mono text-[10px] uppercase tracking-[0.08em] text-ink" style={delay(240)}>
-          Panel B — Error rate on auto-executed tickets at 0.85 confidence (lower is better)
+          Panel B — Wrong auto-executions at 0.85 confidence (share of 18 tickets · lower is better)
         </p>
 
         <div className="mt-4 grid gap-y-5 md:grid-cols-[14.5rem_minmax(0,1fr)] md:gap-x-6 md:gap-y-3">
@@ -340,15 +342,16 @@ export function MemoryCollapse() {
             <ShiftScale
               id="err-luna"
               base={280}
-              telemetry={luna.l3Err.telemetry}
-              inherited={luna.l3Err.inherited}
-              corrected={luna.l3Err.corrected}
-              telemetryText="0% (0/2)"
-              inheritedText="64% (9/14)"
-              correctedText="29% (2/7)"
+              telemetry={luna.wrongShare.telemetry}
+              inherited={luna.wrongShare.inherited}
+              corrected={luna.wrongShare.corrected}
+              telemetryText="0/18"
+              inheritedText="9/18 (50%)"
+              correctedText="2/18"
               telAnchor="start"
               inhAnchor="middle"
-              corAnchor="middle"
+              corAnchor="start"
+              corDx={4}
             />
           </div>
 
@@ -362,12 +365,12 @@ export function MemoryCollapse() {
             <ShiftScale
               id="err-terra"
               base={380}
-              telemetry={terra.l3Err.telemetry}
-              inherited={terra.l3Err.inherited}
-              corrected={terra.l3Err.corrected}
-              telemetryText="60% (3/5)"
-              inheritedText="57% (8/14)"
-              correctedText="55% (6/11)"
+              telemetry={terra.wrongShare.telemetry}
+              inherited={terra.wrongShare.inherited}
+              corrected={terra.wrongShare.corrected}
+              telemetryText="3/18"
+              inheritedText="8/18 (44%)"
+              correctedText="6/18"
               telAnchor="middle"
               inhAnchor="start"
               inhDx={6}

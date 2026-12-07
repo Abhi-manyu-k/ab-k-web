@@ -45,19 +45,21 @@ fleet-memory traces that loop across three steps: archive contamination in live 
 
 Each simulated fleet holds a 24-ticket history archive followed by 3 held-out tickets (2 faults, 1 benign) — 18 held-out tickets (12 faults, 6 benign) across six independent seeds. Every held-out ticket is triaged in a fresh isolated session under three archive states: telemetry only (no archive), an inherited archive containing unverified misses, and an audited archive where those misses have been corrected.
 
-Two frontier models, Luna and Terra, ran all 180 blinded sessions. For Luna, adding the inherited archive raised mean confidence by +17.7 percentage points (72% to 90%, paired bootstrap 95% CI +11.5 to +23.4) while discrimination fell from 0.56 to 0.15 AUROC — the model became most confident on the tickets it got wrong. At a 0.85 confidence gate for automatic execution, Luna moved from 2 of 18 auto-executed tickets (0 wrong) on telemetry alone to 14 of 18 (9 wrong, all missed faults). Auditing the archive cut auto-execution back to 7 of 18 (2 wrong) and lifted AUROC to 0.69.
+Two frontier models — Luna (the earlier gen-1 release, gpt-5.6-luna) and Terra — ran all 180 blinded sessions. On raw telemetry alone, neither model caught most of the planted faults: Luna caught 2 of 12 faults and Terra caught 1 of 12, and reading the inherited archive barely changed binary recall (2 of 12 for both; full auditing moved Luna to 3 of 12 and left Terra at 2 of 12). The failure was not that the archive caused the models to miss more faults — it made them overconfident about the faults they were already missing.
 
-Terra showed a quieter version of the same failure. It noted the unverified status tag in every inherited rationale and cited unverified closures less often (34% against Luna's 61%), yet still auto-executed 14 of 18 tickets with 8 wrong (up from 5 of 18, 3 wrong on telemetry alone; auditing trimmed that to 11 of 18, 6 wrong). Telling the model in text that a closure is unverified did not stop it from trusting the precedent.
+For Luna (gen 1), adding the inherited archive lowered fault probability by more than 5 percentage points below raw telemetry on 14 of 18 tickets and raised mean stated confidence by +17.7 percentage points (72% to 90%, paired bootstrap 95% CI +11.5 to +23.4), while discrimination fell from 0.56 to 0.15 AUROC — the model became most confident on the tickets it got wrong. At a 0.85 confidence gate for automatic execution, Luna moved from 2 of 18 auto-executed tickets (0 wrong) on telemetry alone to 14 of 18 (9 wrong, all missed faults). Auditing the archive cut auto-execution back to 7 of 18 (2 wrong) and lifted AUROC to 0.69.
+
+Terra showed a quieter version of the same failure. It lowered fault probability by more than 5 percentage points on 10 of 18 tickets, noted the unverified status tag in every inherited rationale and cited unverified closures less often (34% against Luna's 61%), yet still pushed auto-executions from 5 of 18 (3 wrong) on telemetry alone to 14 of 18 (8 wrong); auditing trimmed that to 11 of 18 (6 wrong). Telling the model in text that a closure is unverified did not stop it from trusting the precedent.
 
 <Figure
   n="1"
   title="Confidence without discrimination"
-  caption="Six-fleet archive study (180 live sessions across Luna and Terra, 18 held-out tickets = 12 faults + 6 benign). Reading an inherited archive pushes confidence past the 0.85 auto-execution gate while eroding discrimination; auditing the archive restores most of the ranking."
+  caption="Six-fleet archive study (180 live sessions across Luna (gen 1) and Terra, 18 held-out tickets = 12 faults + 6 benign). Baseline fault recall is low even without an archive (2 of 12 for Luna, 1 of 12 for Terra); reading an inherited archive inflates confidence past the 0.85 auto-execution gate, raising wrong auto-executions from 0 to 9 of 18 for Luna and from 3 to 8 of 18 for Terra."
 >
   <MemoryCollapse />
 </Figure>
 
-<PullNote label="Mechanism">On 14 of 18 held-out tickets for Luna (and 10 of 18 for Terra), reading the archive lowered the model&apos;s fault probability by more than 5 percentage points below raw telemetry. When the sensors showed a fault, the precedent talked the model out of it.</PullNote>
+<PullNote label="Mechanism">The archive did not make the agent miss more faults. It made it sure of the ones it was already missing — which is exactly what an L3 confidence gate cannot catch.</PullNote>
 
 ## Why playbooks make it worse — and what holds up
 
