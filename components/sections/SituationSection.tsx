@@ -12,7 +12,7 @@ const fmt = (d: string) => d.split("-").reverse().join(".");
 
 export function SituationSection() {
   return (
-    <section data-xray="Situation" className="py-28 lg:py-44">
+    <section data-xray="Situation" className="py-20 lg:py-24">
       <Container>
         <SheetHeader
           sheet="02"

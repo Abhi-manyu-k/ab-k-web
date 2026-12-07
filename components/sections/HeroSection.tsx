@@ -14,7 +14,7 @@ function at(ms: number, rise?: number): React.CSSProperties {
 
 export function HeroSection() {
   return (
-    <section data-xray="Hero" className="pt-24 pb-16 sm:pt-28 lg:pb-24">
+    <section data-xray="Hero" className="pt-24 pb-10 sm:pt-28 lg:pb-12">
       <Container>
         {/* Headline: on the bare sheet */}
         <div data-xray="Headline block">
