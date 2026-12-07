@@ -182,7 +182,7 @@ export function ContractExternality({
       ? "Under an availability-only contract before governance costs, L3 stays modestly positive for the provider across every regime while distilled playbooks add +89% to the customer's worst-case incident tail ($14.66M → $27.68M)."
       : contract === "k3" && gov === "post"
         ? "Charging the $270k/yr L2→L3 governance cost flips availability-only provider margin negative across every regime (−$185.6k to −$235.8k)."
-        : "Under a 10% risk-share contract, the tail loss snaps back onto the provider immediately — reaching −$1,238.0k before governance (−$1,508.0k after) on distilled playbooks.";
+        : "Under a 10% risk-share contract, the tail loss lands directly on the provider, reaching −$1,238.0k before governance (−$1,508.0k after) on distilled playbooks.";
 
   return (
     <Drawn className="wk ce">

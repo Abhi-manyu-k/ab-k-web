@@ -34,7 +34,7 @@ const HYPOTHESES: readonly {
     prediction:
       "Under an availability contract, the largest single step is L0 → L1, diagnosis and recommendation. It is larger than L2 → L3, the step the framework calls hard.",
     falsified: "Any other step is larger, beyond its interval.",
-    result: "L0 → L1 adds +3.91% of annual fee against +1.40% for L2 → L3 — the largest step on the staircase.",
+    result: "L0 → L1 adds +3.91% of annual fee against +1.40% for L2 → L3, the largest step on the staircase.",
     verdict: "Supported",
   },
   {
@@ -81,7 +81,7 @@ const HYPOTHESES: readonly {
       "With the agent's errors correlated across the fleet and no monitoring, the worst 5 % of years at L3 cost at least three times as much as with the same errors spread independently. Monitoring and a kill switch remove at least half of that gap.",
     falsified: "The ratio is under 1.5, or the controls remove under 20 %.",
     result:
-      "Short random fleet-wide error bursts raise the 5% tail by only 1.04× (below 1.5×) because L2 caps absorb them — unlike persistent archive poisoning in fleet-memory (about 2× tail loss in the same simulator).",
+      "Short random fleet-wide error bursts raise the 5% tail by only 1.04× (below 1.5×) because L2 caps absorb them, unlike persistent archive poisoning in fleet-memory (about 2× tail loss in the same simulator).",
     verdict: "Falsified",
   },
   {
