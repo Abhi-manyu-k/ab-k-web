@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
 import { CTASection } from "@/components/sections/CTASection";
 import { WorkMap } from "@/components/work/WorkMap";
 import { pageMetadata } from "@/lib/metadata";
@@ -24,29 +23,16 @@ export default async function WorkPage() {
         eyebrow="Work"
         title={
           <>
-            On the <em>test bench.</em>
+            Agents, held to a <em>known answer.</em>
           </>
         }
-        description="Independent research. Each project builds a simulated world whose rules are known, then measures what methods and agents actually do inside it."
+        description="Independent research in simulated worlds whose rules are known. The framework sets the levels; fleet-lab measures how agents fail on a ticket; fleet-memory what happens when those failures enter the archive; The Autonomy Dividend what each level is worth."
+        figure={<WorkMap />}
       />
 
-      <section className="py-20 lg:py-28">
+      <section className="pt-6 pb-20 lg:pt-8 lg:pb-28">
         <Container>
-          <Reveal>
-            <h2 className="note !text-ink">How the pieces fit</h2>
-            <p className="lead mt-4 max-w-2xl">
-              The framework sets the levels. fleet-lab measures how agents fail on one ticket. fleet-memory measures
-              what happens when those failures enter the archive. The Autonomy Dividend puts a value and a risk on each
-              level.
-            </p>
-          </Reveal>
-          <WorkMap className="mt-12" />
-        </Container>
-      </section>
-
-      <section className="pb-20 lg:pb-28">
-        <Container>
-          {/* The header rule holds still; the register's rows land in turn. */}
+          {/* The header rule holds still; P-01 lands immediately above the fold without waiting for scroll. */}
           <div className="hidden grid-cols-[6rem_1fr_10rem_14rem] border-b rule-ink font-mono text-[10px] uppercase tracking-[0.08em] text-muted md:grid">
             <span className="px-4 py-2">No.</span>
             <span className="px-4 py-2">Project</span>
@@ -54,7 +40,7 @@ export default async function WorkPage() {
             <span className="px-4 py-2">Status</span>
           </div>
 
-          <Reveal as="ol" stagger>
+          <ol>
             {work.map((w) => (
               <li key={w.slug} className="border-b rule">
                 <Link
@@ -81,7 +67,7 @@ export default async function WorkPage() {
                 </Link>
               </li>
             ))}
-          </Reveal>
+          </ol>
         </Container>
       </section>
 

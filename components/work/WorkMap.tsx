@@ -1,216 +1,257 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
-import { ArrowRight } from "lucide-react";
 import { Drawn } from "@/components/work/Drawn";
-import { delay } from "@/components/work/svg";
+import { Label, OpenArrow, delay } from "@/components/work/svg";
 import { framework } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 /*
- * /work: an assembly drawing of how the four pieces feed each other. ABK-AL and the fleet-lab → fleet-memory
- * chain feed The Autonomy Dividend; the ● on its kind (the assembly's output) is the one signal mark.
+ * /work hero drawing: an orthographic assembly diagram of how the four pieces feed each other.
+ * ABK-AL and the fleet-lab → fleet-memory chain feed The Autonomy Dividend; the ● on P-02 (the assembly's
+ * output) is the drawing's one signal mark.
  *
- * md+: three node columns and two connector columns (two equal rows, 2.5rem gap):
- *   Row 1: [ABK-AL] ────────────── levels L0–L4, per action class ──────────────┐
- *                                                                                ├─▶ [● The Autonomy Dividend]
- *   Row 2: [fleet-lab] ── missed faults & traces ──▶ [fleet-memory] ── memory- ─┘
- *                                                                     shifted error rates
- * Below md: vertical column preserving flow direction (framework ↓ dividend ↑ fleet-memory ↑ fleet-lab).
- * Entrance (work.css, `.wk`): each connector draws segment by segment, ending by 1.4s.
+ * Two container-query layouts (work.css, `.wk-cq`): wide (520 × 236) where the hero right column is ≥ 520px,
+ * narrow (320 × 230) below, keeping every mono label ≥ 9px and keeping the hero compact so the project
+ * register begins above the fold on desktop. Every node is a clickable link to its sheet.
  */
 
-const NODES = {
+interface NodeSpec {
+  id: string;
+  href: string;
+  kind: string;
+  titleLines: string[];
+  sub: string;
+  output?: boolean;
+}
+
+const NODES: Record<"framework" | "fleet" | "memory" | "dividend", NodeSpec> = {
   framework: {
+    id: "framework",
     href: "/framework",
     kind: "Framework",
-    title: `${framework.code} v${framework.version}`,
-    line: "What each level needs.",
+    titleLines: [`${framework.code} v${framework.version}`],
+    sub: "Levels & caps",
   },
   fleet: {
+    id: "fleet",
     href: "/work/fleet-lab",
     kind: "P-01 · Benchmark",
-    title: "fleet-lab",
-    line: "How often agents are wrong, and how.",
+    titleLines: ["fleet-lab"],
+    sub: "Planted faults",
   },
   memory: {
+    id: "memory",
     href: "/work/fleet-memory",
-    kind: "P-03 · Archive study",
-    title: "fleet-memory",
-    line: "How archives warp future decisions.",
+    kind: "P-03 · Archive",
+    titleLines: ["fleet-memory"],
+    sub: "Inherited misses",
   },
   dividend: {
+    id: "dividend",
     href: "/work/autonomy-dividend",
-    kind: "P-02 · Simulation study",
-    title: "The Autonomy Dividend",
-    line: "What each level is worth, and what it risks.",
+    kind: "P-02 · Simulation",
+    titleLines: ["The Autonomy", "Dividend"],
+    sub: "Value & tail risk",
     output: true,
   },
 };
 
-const LABEL_TOP = "levels L0–L4, per action class";
-const LABEL_BOTTOM_LEFT = "missed faults & traces";
-const LABEL_BOTTOM_RIGHT = "memory-shifted error rates";
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 
-function Node({
-  node,
-  className,
-}: {
-  node: { href: string; kind: string; title: string; line: string; output?: boolean };
-  className?: string;
-}) {
+function SvgNode({ node, box, drawDelay }: { node: NodeSpec; box: Box; drawDelay: number }) {
+  const { x, y, w, h } = box;
+  const twoLineTitle = node.titleLines.length > 1;
   return (
-    <Link href={node.href} className={cn("wm-node relative block border border-line-strong p-5", className)}>
-      <span className="flex items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
-        <span>
-          {node.output && (
-            <span className="text-signal" aria-hidden="true">
-              ●{" "}
-            </span>
-          )}
-          {node.kind}
-        </span>
-        <ArrowRight className="wm-arrow h-3 w-3 shrink-0 text-ink" aria-hidden="true" />
-      </span>
-      <span className="serif mt-6 block text-2xl text-ink">{node.title}</span>
-      <span className="mt-2 block text-sm text-muted">{node.line}</span>
+    <Link href={node.href} className="group focus:outline-none">
+      <g>
+        {/* Hit area & border */}
+        <rect
+          x={x}
+          y={y}
+          width={w}
+          height={h}
+          fill="var(--color-paper)"
+          stroke="var(--color-line-strong)"
+          strokeWidth="1"
+          pathLength={1}
+          className="wk-draw transition-[stroke] duration-150 group-hover:stroke-ink group-focus-visible:stroke-signal"
+          style={delay(drawDelay)}
+        />
+        <g className="wk-fade" style={delay(drawDelay + 140)}>
+          {/* Kind eyebrow (P-02 carries the drawing's sole signal dot) */}
+          <Label x={x + 10} y={y + 18} tone="muted">
+            {node.output && <tspan fill="var(--color-signal)">● </tspan>}
+            {node.kind}
+          </Label>
+
+          {/* Serif project title */}
+          {node.titleLines.map((line, i) => (
+            <text
+              key={line}
+              x={x + 10}
+              y={y + (twoLineTitle ? 38 + i * 16 : 41)}
+              fill="var(--color-ink)"
+              className="serif"
+              style={{ fontSize: 14, letterSpacing: "-0.02em" }}
+            >
+              {line}
+            </text>
+          ))}
+
+          {/* Quiet role caption */}
+          <Label x={x + 10} y={y + h - 11} tone="faint">
+            {node.sub}
+          </Label>
+        </g>
+      </g>
     </Link>
   );
 }
 
-/** A connector label sitting on its line (the paper behind it breaks the line). */
-function OnLine({ children, style, className }: { children: string; style?: CSSProperties; className?: string }) {
-  return (
-    <span
-      className={cn(
-        "wk-fade absolute block max-w-[13rem] -translate-x-1/2 -translate-y-1/2 bg-paper px-1.5 py-0.5 text-center font-mono text-[9px] uppercase leading-tight tracking-[0.08em] text-balance text-muted",
-        className,
-      )}
-      style={style}
-    >
-      {children}
-    </span>
-  );
-}
+function WideDrawing({ className }: { className?: string }) {
+  const id = "wm-w";
+  const fw: Box = { x: 2, y: 14, w: 136, h: 74 };
+  const fl: Box = { x: 2, y: 144, w: 136, h: 74 };
+  const fm: Box = { x: 190, y: 144, w: 136, h: 74 };
+  const ad: Box = { x: 374, y: 68, w: 144, h: 92 };
 
-/** Open arrowhead, pointing right (rotate for other directions). */
-function Head({ className, style }: { className?: string; style?: CSSProperties }) {
+  const fwMidY = fw.y + fw.h / 2; // 51
+  const row2MidY = fl.y + fl.h / 2; // 181
+  const adTopInY = ad.y + 34; // 102
+  const adBotInY = ad.y + 58; // 126
+  const elbowX = 350;
+
+  const draw = (ms: number, dur = 360) => ({
+    pathLength: 1,
+    className: "wk-draw",
+    style: { ...delay(ms), ["--wk-dur" as string]: `${dur}ms` },
+  });
+
   return (
-    <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true" className={cn("wk-fade absolute", className)} style={style}>
-      <path d="M1 1L7 4L1 7" fill="none" stroke="var(--color-ink-2)" strokeWidth="1" strokeLinecap="square" />
+    <svg
+      viewBox="0 0 520 232"
+      width="100%"
+      className={cn("block h-auto", className)}
+      role="img"
+      aria-labelledby={`${id}-title ${id}-desc`}
+    >
+      <title id={`${id}-title`}>How the four pieces fit together</title>
+      <desc id={`${id}-desc`}>
+        Assembly diagram. ABK-AL v1.0 sets autonomy levels L0 to L4 and feeds The Autonomy Dividend. Below, fleet-lab
+        feeds missed faults into fleet-memory, which feeds memory-shifted error regimes into The Autonomy Dividend.
+      </desc>
+      <defs>
+        <OpenArrow id={`${id}-arrow`} color="var(--color-ink-2)" />
+      </defs>
+
+      {/* Orthogonal connectors */}
+      <g fill="none" stroke="var(--color-ink-2)" strokeWidth="1">
+        {/* ABK-AL → The Autonomy Dividend */}
+        <path
+          d={`M${fw.x + fw.w} ${fwMidY}H${elbowX}V${adTopInY}H${ad.x - 2}`}
+          markerEnd={`url(#${id}-arrow)`}
+          {...draw(220, 560)}
+        />
+        {/* fleet-lab → fleet-memory */}
+        <path
+          d={`M${fl.x + fl.w} ${row2MidY}H${fm.x - 2}`}
+          markerEnd={`url(#${id}-arrow)`}
+          {...draw(300, 320)}
+        />
+        {/* fleet-memory → The Autonomy Dividend */}
+        <path
+          d={`M${fm.x + fm.w} ${row2MidY}H${elbowX}V${adBotInY}H${ad.x - 2}`}
+          markerEnd={`url(#${id}-arrow)`}
+          {...draw(520, 440)}
+        />
+      </g>
+
+      {/* Connector labels */}
+      <Label x={244} y={fwMidY - 9} textAnchor="middle" tone="muted" fadeAt={520}>
+        Levels L0–L4 · action caps
+      </Label>
+      <Label x={164} y={row2MidY - 9} textAnchor="middle" tone="muted" fadeAt={480}>
+        Traces
+      </Label>
+      <Label x={elbowX + 6} y={row2MidY + 14} textAnchor="start" tone="muted" fadeAt={740}>
+        Error regimes
+      </Label>
+
+      {/* Nodes */}
+      <SvgNode node={NODES.framework} box={fw} drawDelay={0} />
+      <SvgNode node={NODES.fleet} box={fl} drawDelay={80} />
+      <SvgNode node={NODES.memory} box={fm} drawDelay={160} />
+      <SvgNode node={NODES.dividend} box={ad} drawDelay={240} />
     </svg>
   );
 }
 
-// md+ geometry inside column 4, which spans both equal rows (gap G = 2.5rem):
-const G = "2.5rem";
-const IN_1 = `calc(25% - ${G} / 4)`; // row 1 vertical midpoint (matches top: 50% of row 1)
-const IN_2 = `calc(75% + ${G} / 4)`; // row 2 vertical midpoint
-const OUT_1 = "calc(50% - 12px)"; // upper entry into The Autonomy Dividend
-const OUT_2 = "calc(50% + 12px)"; // lower entry into The Autonomy Dividend
-const ELBOW = "50%";
+function NarrowDrawing({ className }: { className?: string }) {
+  const id = "wm-n";
+  const fw: Box = { x: 2, y: 10, w: 128, h: 72 };
+  const ad: Box = { x: 178, y: 10, w: 140, h: 82 };
+  const fl: Box = { x: 2, y: 146, w: 128, h: 72 };
+  const fm: Box = { x: 178, y: 146, w: 140, h: 72 };
+
+  const draw = (ms: number, dur = 360) => ({
+    pathLength: 1,
+    className: "wk-draw",
+    style: { ...delay(ms), ["--wk-dur" as string]: `${dur}ms` },
+  });
+
+  return (
+    <svg
+      viewBox="0 0 320 228"
+      width="100%"
+      className={cn("block h-auto", className)}
+      role="img"
+      aria-labelledby={`${id}-title ${id}-desc`}
+    >
+      <title id={`${id}-title`}>How the four pieces fit together</title>
+      <desc id={`${id}-desc`}>
+        Assembly diagram. ABK-AL v1.0 feeds levels L0 to L4 into The Autonomy Dividend. Below, fleet-lab feeds
+        fleet-memory, which feeds error regimes upward into The Autonomy Dividend.
+      </desc>
+      <defs>
+        <OpenArrow id={`${id}-arrow`} color="var(--color-ink-2)" />
+      </defs>
+
+      <g fill="none" stroke="var(--color-ink-2)" strokeWidth="1">
+        {/* ABK-AL → Dividend */}
+        <path d={`M${fw.x + fw.w} 46H${ad.x - 2}`} markerEnd={`url(#${id}-arrow)`} {...draw(220, 320)} />
+        {/* fleet-lab → fleet-memory */}
+        <path d={`M${fl.x + fl.w} 182H${fm.x - 2}`} markerEnd={`url(#${id}-arrow)`} {...draw(300, 320)} />
+        {/* fleet-memory ↑ Dividend */}
+        <path d={`M248 ${fm.y}V${ad.y + ad.h + 2}`} markerEnd={`url(#${id}-arrow)`} {...draw(480, 340)} />
+      </g>
+
+      <Label x={154} y={38} textAnchor="middle" tone="muted" fadeAt={420}>
+        L0–L4
+      </Label>
+      <Label x={154} y={174} textAnchor="middle" tone="muted" fadeAt={480}>
+        Traces
+      </Label>
+      <Label x={238} y={122} textAnchor="end" tone="muted" fadeAt={660}>
+        Error regimes
+      </Label>
+
+      <SvgNode node={NODES.framework} box={fw} drawDelay={0} />
+      <SvgNode node={NODES.dividend} box={ad} drawDelay={120} />
+      <SvgNode node={NODES.fleet} box={fl} drawDelay={180} />
+      <SvgNode node={NODES.memory} box={fm} drawDelay={240} />
+    </svg>
+  );
+}
 
 export function WorkMap({ className }: { className?: string }) {
   return (
-    <Drawn
-      data-xray="Figure"
-      className={cn(
-        "wk wm grid max-w-6xl md:grid-cols-[minmax(0,1fr)_minmax(5.5rem,0.55fr)_minmax(0,1fr)_minmax(5.5rem,0.55fr)_minmax(0,1fr)] md:grid-rows-2 md:gap-y-10",
-        className,
-      )}
-    >
-      <Node node={NODES.framework} className="order-1 md:order-none md:col-start-1 md:row-start-1" />
-      <Node node={NODES.fleet} className="order-7 md:order-none md:col-start-1 md:row-start-2" />
-      <Node node={NODES.memory} className="order-5 md:order-none md:col-start-3 md:row-start-2" />
-      <Node
-        node={NODES.dividend}
-        className="order-3 md:order-none md:col-start-5 md:row-span-2 md:row-start-1 md:self-center"
-      />
-
-      {/* md+: top rail horizontal span across columns 2–3 in row 1 (ABK-AL → elbow in col 4) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none relative hidden md:col-start-2 md:col-span-2 md:row-start-1 md:block"
-      >
-        <span
-          className="wk-grow-x absolute inset-x-0 top-1/2 h-px bg-ink-2"
-          style={{ ...delay(0), ["--wk-dur" as string]: "320ms" }}
-        />
-        <OnLine style={{ left: "50%", top: "50%", ...delay(360) }}>{LABEL_TOP}</OnLine>
-      </div>
-
-      {/* md+: bottom-left rail in column 2, row 2 (fleet-lab → fleet-memory) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none relative hidden md:col-start-2 md:row-start-2 md:block"
-      >
-        <span
-          className="wk-grow-x absolute right-px left-0 top-1/2 h-px bg-ink-2"
-          style={{ ...delay(80), ["--wk-dur" as string]: "340ms" }}
-        />
-        <Head className="right-0 top-1/2 -translate-y-1/2" style={delay(420)} />
-        <OnLine className="max-w-[6.5rem]" style={{ left: "46%", top: "50%", ...delay(240) }}>
-          {LABEL_BOTTOM_LEFT}
-        </OnLine>
-      </div>
-
-      {/* md+: right junction in column 4 spanning both rows (ABK-AL drop + fleet-memory rise → dividend) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none relative hidden md:col-start-4 md:row-span-2 md:row-start-1 md:block"
-      >
-        {/* Top rail continuation → drop → entry into dividend */}
-        <span
-          className="wk-grow-x absolute left-0 h-px bg-ink-2"
-          style={{ top: IN_1, width: ELBOW, ...delay(260), ["--wk-dur" as string]: "180ms" }}
-        />
-        <span
-          className="wk-grow-y absolute w-px bg-ink-2"
-          style={{ left: ELBOW, top: IN_1, bottom: `calc(100% - ${OUT_1})`, ...delay(400), ["--wk-dur" as string]: "220ms" }}
-        />
-        <span
-          className="wk-grow-x absolute right-px h-px bg-ink-2"
-          style={{ left: ELBOW, top: OUT_1, ...delay(600), ["--wk-dur" as string]: "200ms" }}
-        />
-        <Head className="right-0 -translate-y-1/2" style={{ top: OUT_1, ...delay(820) }} />
-
-        {/* Bottom-right elbow: fleet-memory → rise → entry into dividend */}
-        <span
-          className="wk-grow-x absolute left-0 h-px bg-ink-2"
-          style={{ top: IN_2, width: ELBOW, ...delay(460), ["--wk-dur" as string]: "240ms" }}
-        />
-        <span
-          className="wk-grow-y wk-from-bottom absolute w-px bg-ink-2"
-          style={{ left: ELBOW, top: OUT_2, bottom: `calc(100% - ${IN_2})`, ...delay(740), ["--wk-dur" as string]: "240ms" }}
-        />
-        <span
-          className="wk-grow-x absolute right-px h-px bg-ink-2"
-          style={{ left: ELBOW, top: OUT_2, ...delay(960), ["--wk-dur" as string]: "200ms" }}
-        />
-        <Head className="right-0 -translate-y-1/2" style={{ top: OUT_2, ...delay(1180) }} />
-        <OnLine
-          className="max-w-[7rem]"
-          style={{ left: ELBOW, top: `calc((${IN_2} + ${OUT_2}) / 2 + 8px)`, ...delay(880) }}
-        >
-          {LABEL_BOTTOM_RIGHT}
-        </OnLine>
-      </div>
-
-      {/* Below md: framework ↓ dividend ↑ fleet-memory ↑ fleet-lab */}
-      <div aria-hidden="true" className="relative order-2 h-20 md:hidden">
-        <span className="wk-grow-y absolute top-0 bottom-px left-1/2 w-px bg-ink-2" />
-        <Head className="bottom-0 left-1/2 -ml-1 rotate-90" style={delay(420)} />
-        <OnLine style={{ left: "50%", top: "50%", ...delay(200) }}>{LABEL_TOP}</OnLine>
-      </div>
-      <div aria-hidden="true" className="relative order-4 h-20 md:hidden">
-        <span className="wk-grow-y wk-from-bottom absolute top-px bottom-0 left-1/2 w-px bg-ink-2" style={delay(120)} />
-        <Head className="top-0 left-1/2 -ml-1 -rotate-90" style={delay(540)} />
-        <OnLine style={{ left: "50%", top: "50%", ...delay(320) }}>{LABEL_BOTTOM_RIGHT}</OnLine>
-      </div>
-      <div aria-hidden="true" className="relative order-6 h-20 md:hidden">
-        <span className="wk-grow-y wk-from-bottom absolute top-px bottom-0 left-1/2 w-px bg-ink-2" style={delay(240)} />
-        <Head className="top-0 left-1/2 -ml-1 -rotate-90" style={delay(660)} />
-        <OnLine style={{ left: "50%", top: "50%", ...delay(440) }}>{LABEL_BOTTOM_LEFT}</OnLine>
-      </div>
+    <Drawn data-xray="Figure" className={cn("wk wk-cq wm", className)}>
+      <WideDrawing className="wk-wide max-w-[37.5rem]" />
+      <NarrowDrawing className="wk-narrow max-w-[26rem]" />
     </Drawn>
   );
 }
