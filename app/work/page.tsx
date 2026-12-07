@@ -32,6 +32,20 @@ export default async function WorkPage() {
 
       <section className="py-20 lg:py-28">
         <Container>
+          <Reveal>
+            <h2 className="note !text-ink">How the pieces fit</h2>
+            <p className="lead mt-4 max-w-2xl">
+              The framework sets the levels. fleet-lab measures how agents fail on one ticket. fleet-memory measures
+              what happens when those failures enter the archive. The Autonomy Dividend puts a value and a risk on each
+              level.
+            </p>
+          </Reveal>
+          <WorkMap className="mt-12" />
+        </Container>
+      </section>
+
+      <section className="pb-20 lg:pb-28">
+        <Container>
           {/* The header rule holds still; the register's rows land in turn. */}
           <div className="hidden grid-cols-[6rem_1fr_10rem_14rem] border-b rule-ink font-mono text-[10px] uppercase tracking-[0.08em] text-muted md:grid">
             <span className="px-4 py-2">No.</span>
@@ -68,20 +82,6 @@ export default async function WorkPage() {
               </li>
             ))}
           </Reveal>
-        </Container>
-      </section>
-
-      <section className="pb-20 lg:pb-28">
-        <Container>
-          <Reveal>
-            <h2 className="note !text-ink">How the pieces fit</h2>
-            <p className="lead mt-4 max-w-2xl">
-              The framework sets the levels. fleet-lab measures how agents fail on one ticket. fleet-memory measures
-              what happens when those failures enter the archive. The Autonomy Dividend puts a value and a risk on each
-              level.
-            </p>
-          </Reveal>
-          <WorkMap className="mt-12" />
         </Container>
       </section>
 

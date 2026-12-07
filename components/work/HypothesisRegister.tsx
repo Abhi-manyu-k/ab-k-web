@@ -62,8 +62,8 @@ const HYPOTHESES: readonly {
     prediction: "L3 starts to beat L2 at a diagnostic accuracy between 0.85 and 0.97.",
     falsified: "The break-even is below 0.70 or above 0.99.",
     result:
-      "Under availability alone, L3 beats L2 down to 0.50 accuracy because escaping the approval queue dominates; once tail risk is priced in, break-even appears around 0.69–0.74.",
-    verdict: "Falsified",
+      "Falsified at the unadjusted 95% cutoff, but inconclusive after Bonferroni-8 correction. Under availability alone, L3 beats L2 down to 0.50 accuracy because escaping the approval queue dominates; once tail risk is priced in, break-even appears around 0.69–0.74.",
+    verdict: "Inconclusive",
   },
   {
     no: "H6",
@@ -106,7 +106,7 @@ export function HypothesisRegister() {
   return (
     <div data-xray="Figure" className="work-register my-14 lg:-mx-24 lg:my-20">
       <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
-        Scaled simulation run · Bonferroni-8 corrected · full-scale sensitivity pass still open
+        Draft scaled run (provisional) · Bonferroni-8 corrected · full-scale sensitivity pass open
       </p>
 
       <div
