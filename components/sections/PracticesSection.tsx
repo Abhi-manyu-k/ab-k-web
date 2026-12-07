@@ -21,7 +21,7 @@ export async function PracticesSection() {
   );
 
   return (
-    <section data-xray="Practices" className="py-28 lg:py-44">
+    <section data-xray="Practices" className="py-20 lg:py-24">
       <Container>
         <SheetHeader
           sheet="03"

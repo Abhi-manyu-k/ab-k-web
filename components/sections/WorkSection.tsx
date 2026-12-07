@@ -11,7 +11,7 @@ export async function WorkSection() {
   if (work.length === 0) return null;
 
   return (
-    <section data-xray="Work" className="scroll-mt-14 py-28 lg:py-44">
+    <section data-xray="Work" className="scroll-mt-14 py-20 lg:py-24">
       <Container>
         <SheetHeader
           sheet="05"

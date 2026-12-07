@@ -14,8 +14,8 @@ import { useEffect, useRef, type CSSProperties, type ElementType, type HTMLAttri
  *   fires as soon as their top edge is well inside the viewport, so they cannot stay hidden.
  */
 
-const THRESHOLD = 0.15;
-const ROOT_MARGIN = "0px 0px -8% 0px";
+const THRESHOLD = 0.05;
+const ROOT_MARGIN = "0px 0px -2% 0px";
 
 let observer: IntersectionObserver | null = null;
 let tallObserver: IntersectionObserver | null = null;
