@@ -21,7 +21,7 @@ export async function WorkSection() {
               <span className="phrase">Testing the</span> <em>staircase.</em>
             </>
           }
-          intro="The framework says what each level of autonomy needs. Three research projects measure the rest: how agents fail on a ticket, what happens when those failures enter fleet memory, and what each level is worth."
+          intro="What happens when an agent misses a fault? These studies follow one question from the machine to the service record and, finally, to the bill."
         />
 
         {/* No boxes: each entry hangs from a hairline and lands in turn. */}
