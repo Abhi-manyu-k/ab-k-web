@@ -18,7 +18,7 @@ export const metadata = {
   status: "Published",
   started: "2026-11-14",
   updated: "2026-12-12",
-  state: "Benchmark replicated · device profiles available",
+  state: "Benchmark replicated · reproducibility checks added",
   metrics: [
     { value: "100", label: "held-out fault-diagnosis cases, in five difficulty tiers" },
     { value: "800", label: "agent runs in isolated sandboxes, every transcript audited" },
@@ -55,7 +55,7 @@ The same discipline applies to fault detection. Textbook control charts on raw h
 
 The first version of the diagnosis benchmark was too easy. A rule-based agent, Claude Haiku 5.5 and Claude Sonnet 5.5 all passed 24 of 25 cases and all missed the same one; a tool that matched fault signatures had turned diagnosis into a table lookup.
 
-Version 2 removes every tool that returns a verdict and keeps only measurements. It draws 100 held-out cases from a secret seed, in five difficulty tiers that include confounded and fault-free cases. Of 853 runs launched in isolated sandboxes, 800 passed a strict transcript audit and were scored. A pass means the right cause in the right chamber.
+Version 2 removes every tool that returns a verdict and keeps only measurements. It draws 100 held-out cases from a secret seed, in five difficulty tiers that include confounded and fault-free cases. Of 853 runs launched in isolated sandboxes, 800 passed a strict transcript audit and were scored. The pass rate below combines how precisely the agent located the fault with how well it predicted which readings would change.
 
 <Figure
   n="2"
@@ -72,6 +72,16 @@ A one-page domain brief lifts the smaller model by 22.5 points and the larger by
 In about 80 % of missed faults, the agent's rationale discusses the change in the faulted chamber and then explains it away: as noise, as normal wander, or as the effect of a maintenance event logged at the same run. Faults that were never looked at are rare. Two pre-registered prompt fixes, one asking for thoroughness and one asking the agent to check that a benign explanation accounts for the size of a change, did not clearly help. Stated confidence barely predicts a pass (AUROC 0.52 to 0.66), and the same model on the same case reaches the same outcome only 85 to 87 % of the time.
 
 An LLM judge reads every rationale as well. On its calibration set it disagreed with the construction labels three times out of 156. On reading the three, the judge was right and the labels were wrong.
+
+## How precise was the diagnosis?
+
+Imagine an agent that finds the right chamber but blames the wrong gas line. Under the original scoring rule, strong predictions about the sensor readings could still earn it a pass. An engineer ordering a replacement part needs more detail.
+
+The new benchmark release reports **exact diagnosis** alongside the original pass rate. For a gas flow fault the agent must identify the gas as well as the chamber. For a worn wafer pocket it must identify the pocket.
+
+To make the comparison repeatable, I set aside three groups of 32 synthetic cases for development, validation and final testing. Eleven automated checks found no evidence of overlap, including repeated equipment histories and near-identical service tickets.
+
+A rule-based program got **16 of 32 development cases** exactly right. The final test cases remain reserved. This separate run leaves the 800-run study above unchanged.
 
 ## Why it matters for autonomy
 
