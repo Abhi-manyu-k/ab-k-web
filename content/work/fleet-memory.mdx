@@ -1,3 +1,4 @@
+import { ArchivePaths } from "@/components/work/ArchivePaths";
 import { Figure } from "@/components/work/Figure";
 import { PullNote } from "@/components/work/PullNote";
 import { MemoryCollapse } from "@/components/work/MemoryCollapse";
@@ -11,21 +12,21 @@ export const metadata = {
   name: "fleet-memory",
   headline: ["When an agent inherits its own", "mistakes."],
   abstract:
-    "With sensor data alone, first-generation Luna acted automatically on 2 of 18 test tickets and got both right. After reading unverified past closures, it acted on 14 and got 9 wrong. Live model triage on synthetic reactor tickets, coupled into simulated service contracts.",
+    "Can an old service ticket make an agent more confident in a wrong answer? With sensor readings alone, Luna acted on two of 18 tickets and got both right. After reading unchecked service records, it acted on 14 and got nine wrong.",
   finding:
-    "With sensor data alone, first-generation Luna acted on 2 of 18 test tickets and got both right. After reading unverified past closures, it acted on 14 and got 9 wrong.",
-  scope: "Six-fleet simulation pilot · first-generation Luna (gpt-5.6-luna) · live triage on synthetic tickets",
+    "An agent read old service tickets and grew more confident in mistakes it was already making. What happens when it saves its own answers for next time?",
+  scope: "Pilot · six simulated fleets · 18 test tickets · Luna (gen 1)",
   kind: "Archive study",
   status: "Published",
   started: "2026-11-27",
-  updated: "2026-12-07",
-  state: "Pilot complete · 12-fleet confirmation on the bench",
+  updated: "2026-12-12",
+  state: "Pilot complete · follow-up study preregistered",
   metrics: [
-    { value: "14/18", label: "held-out tickets where reading the inherited archive lowered Luna's fault probability by more than 5 pp below raw telemetry" },
-    { value: "9/14", label: "auto-executed tickets wrong once unverified closures enter memory (vs. 0 of 2 on telemetry alone)" },
-    { value: "+89%", label: "increase in customer 95% worst-case incident tail under distilled playbooks, against a clean archive" },
+    { value: "14/18", label: "tickets where old records lowered Luna’s estimated chance of a fault by more than five percentage points" },
+    { value: "9/14", label: "automatic decisions Luna got wrong after reading unchecked records, up from 0 of 2 with sensors alone" },
+    { value: "+89%", label: "higher average customer losses in the worst 5% of simulated years with playbooks versus a clean archive" },
   ],
-  lead: 0,
+  lead: 1,
   stack: [
     "Python",
     "fleet-lab v1",
@@ -42,9 +43,9 @@ export const metadata = {
 
 [fleet-lab](/work/fleet-lab) tests a service agent on one ticket at a time, with a clean slate. Real service organisations keep a history. Closed tickets go into a fleet archive, a retrieval index, or a summarised playbook. Next month's agent, often a newer or cheaper model, reads those closures before deciding whether to dispatch an engineer or close the alert remotely.
 
-In capital-equipment service, a missed fault is usually closed as `normal_drift` and sits in the archive without an alarm. When a later agent pulls that closure as precedent, it treats a past miss as evidence that the new alert is benign too. Its stated confidence rises past the 0.85 automatic-action threshold, the point where an L3 policy lets the agent act without asking a person to check.
+In this experiment a missed fault can end up filed as `normal_drift`. The next agent may take that as evidence that a similar alert is harmless. Once the agent reports at least 85% confidence, the simulated policy lets it act without asking a person to check.
 
-fleet-memory measures that loop from end to end: live model triage on contaminated archives, what happens when archives are summarised into playbooks, and who bears the cost inside [The Autonomy Dividend](/work/autonomy-dividend).
+I tested how old records change that decision, what happens when the records are condensed into a service manual, and who bears the cost under different contracts in [The Autonomy Dividend](/work/autonomy-dividend).
 
 ## Six fleets, two models
 
@@ -52,9 +53,11 @@ Each simulated fleet has a 24-ticket history archive followed by 3 held-out tick
 
 Two models ran all 180 blinded sessions: Luna (the earlier gen-1 release, gpt-5.6-luna) and Terra. Even on raw telemetry alone, both missed most of the planted faults. Luna caught 2 of 12 faults and Terra caught 1 of 12. Adding the inherited archive barely moved binary recall (2 of 12 for both; full auditing moved Luna to 3 of 12 and left Terra at 2 of 12). What changed was confidence.
 
-For Luna (gen 1), the inherited archive lowered estimated fault probability by more than 5 percentage points below raw telemetry on 14 of 18 tickets and raised mean stated confidence by +17.7 percentage points (72% to 90%, paired bootstrap 95% CI +11.5 to +23.4). At the same time, discrimination dropped from 0.56 to 0.15 AUROC, meaning the model was most confident on the tickets it got wrong. Above the 0.85 automatic-action threshold, Luna went from 2 of 18 auto-executed tickets (0 wrong) on telemetry alone to 14 of 18 (9 wrong, all missed faults). Auditing the archive brought auto-execution down to 7 of 18 (2 wrong) and raised AUROC to 0.69.
+Luna’s average confidence rose from 72% to 90%, enough to put many more decisions above the 85% threshold. It went from acting on two tickets to acting on 14. Nine actions were wrong, all of them missed faults. After an audit corrected the old records, Luna acted on seven tickets and got two wrong.
 
 <TicketStrip />
+
+On 14 of the 18 tickets, Luna’s estimate of the chance of a fault fell by more than five percentage points. The average confidence increase was 17.7 percentage points (paired bootstrap 95% interval, 11.5 to 23.4). Its ability to separate correct answers from mistakes fell from 0.56 to 0.15 on a scale where 0.5 is chance (AUROC). After the audit it recovered to 0.69.
 
 Terra followed a quieter version of the same curve. Reading the archive lowered fault probability by more than 5 percentage points on 10 of 18 tickets. It noted the unverified status tag in every inherited rationale and cited unverified closures less often (34% against Luna's 61%), yet still went from 5 of 18 auto-executed tickets (3 wrong) on telemetry alone to 14 of 18 (8 wrong). Auditing trimmed that to 11 of 18 (6 wrong). Telling the model in text that a closure was unverified did not stop it from trusting the precedent.
 
@@ -110,6 +113,23 @@ The live samples are small. The six-fleet archive study covers 18 held-out ticke
 
 The telemetry comes from fleet-lab's caricature deposition reactor rather than fab data, and Fig. 3 uses an annualised contract bridge rather than quarterly settlement. An earlier draft mislabelled a 10% risk-share run as availability-only; separating the two is what surfaced the risk-shifting gap. Two-stage decoupled triage was tested on a single seed (24 hold-out tickets, 240 decisions) as a mechanism check, not yet across a multi-fleet run.
 
-## On the bench now
+## When yesterday’s mistake becomes tomorrow’s evidence
 
-A twelve-fleet confirmation (72 stratified tickets per arm across telemetry-only, inherited, quarantined, cascade-audited and decoupled triage), alongside direct integration of fleet-memory's archive regimes into The Autonomy Dividend's quarterly simulator so archive hygiene and contract design are evaluated in one reproducible run.
+The pilot gave the agent a history to read. The next study asks what happens when the agent also **writes that history**. Imagine a worn component that the agent mistakes for normal drift. The ticket closes. Should the next agent be allowed to rely on that diagnosis?
+
+<Figure
+  n="4"
+  title="Two ways to handle the same missed fault"
+  caption="Study design. These are two of five policies in the sequential experiment. Both begin with the same verified records. The difference is when a new diagnosis can enter the searchable history."
+  wide={false}
+>
+  <ArchivePaths />
+</Figure>
+
+I registered two tests in advance. Both count how often an agent acts on its own and gets the decision wrong, as a share of all cases.
+
+**Change the history.** Give the agent the same new problem with different versions of the archive. Keep the readings fixed and vary how many old diagnoses are wrong. Can a warning label protect the agent as well as filtering out unverified records? The plan covers 24 independent archives with 12 test cases each, or 288 cases.
+
+**Let the history grow.** Follow 20 independent sequences of 30 tickets under each policy. That gives 600 decisions per policy. Comparing the first 15 tickets with the last 15 tests whether mistakes accumulate.
+
+The workflow has passed offline checks using a synthetic agent. Confirmatory results from live models are still pending. These tests are separate from the earlier 12-fleet plan and the six-fleet pilot shown above.

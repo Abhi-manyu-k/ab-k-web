@@ -106,7 +106,7 @@ export function HypothesisRegister() {
   return (
     <div data-xray="Figure" className="work-register my-14 lg:-mx-24 lg:my-20">
       <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
-        Draft scaled run (provisional) · Bonferroni-8 corrected · full-scale sensitivity pass open
+        Original model · provisional results · adjusted for eight tests (Bonferroni)
       </p>
 
       <div
