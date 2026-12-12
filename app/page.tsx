@@ -1,3 +1,4 @@
+import { ChamberSection } from "@/components/sections/ChamberSection";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { NotesSection } from "@/components/sections/NotesSection";
 import { SituationSection } from "@/components/sections/SituationSection";
@@ -19,6 +20,7 @@ export default function HomePage() {
   return (
     <>
       <HeroSection />
+      <ChamberSection />
       <NotesSection />
       <SituationSection />
       <PracticesSection />

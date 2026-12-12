@@ -384,6 +384,8 @@ html.js .md-step[data-state="active"] .md-progress {
 
 /* Sign-off badge: hidden while the visitor decides; the ok-green fill wipes in from the left. */
 .md-signoff {
+  /* The transparent verdict badge shares the live buttons’ grid cell. */
+  pointer-events: none;
   opacity: 0;
   border-color: var(--color-ink);
   color: var(--color-ink);
@@ -469,4 +471,46 @@ html.js .md-step[data-state="active"] .md-progress {
 .md-btn-reject:focus-visible {
   border-color: var(--color-signal-ink);
   color: var(--color-signal-ink);
+}
+
+/* The chamber is fully exploded before hydration and with reduced motion. */
+.chamber-lid { transform: translateY(-165px); }
+.chamber-base { transform: translateY(154px); }
+.chamber[data-assembled="true"] .chamber-lid { transform: translateY(-18px); }
+.chamber[data-assembled="true"] .chamber-base { transform: none; }
+.chamber[data-assembled="true"] .chamber-leaders { opacity: 0; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .chamber-lid, .chamber-base { transition: transform 950ms var(--ease-draw); }
+  .chamber-leaders { transition: opacity 240ms 750ms; }
+  .chamber[data-assembled="true"] .chamber-leaders { transition-delay: 0s; }
+  /* The first pass follows the scroll. Once the reader uses the control,
+     the selected view stays put even when scrolling back up. */
+  @supports (animation-timeline: view()) and (animation-range: entry 80%) {
+    .chamber-drawing { view-timeline-name: --chamber; }
+    .chamber-lid { --travel: 147px; }
+    .chamber-base { --travel: -154px; }
+    .chamber:not([data-assembled]) :is(.chamber-lid, .chamber-base, .chamber-leaders) {
+      animation: separate-plates linear both;
+      animation-timeline: --chamber;
+      animation-range: entry 20% entry 85%;
+    }
+    .chamber:not([data-assembled]) .chamber-leaders {
+      animation-name: draw-leaders;
+      animation-range: entry 85% entry 98%;
+    }
+  }
+  @supports not ((animation-timeline: view()) and (animation-range: entry 80%)) {
+    html.js .chamber:not([data-inview]) .chamber-lid { transform: translateY(-18px); }
+    html.js .chamber:not([data-inview]) .chamber-base { transform: none; }
+    html.js .chamber:not([data-inview]) .chamber-leaders { opacity: 0; }
+  }
+}
+@keyframes separate-plates {
+  from { translate: 0 var(--travel); }
+  to { translate: 0 0; }
+}
+@keyframes draw-leaders {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

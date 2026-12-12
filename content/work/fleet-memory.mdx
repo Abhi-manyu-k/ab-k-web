@@ -1,6 +1,7 @@
 import { Figure } from "@/components/work/Figure";
 import { PullNote } from "@/components/work/PullNote";
 import { MemoryCollapse } from "@/components/work/MemoryCollapse";
+import { TicketStrip } from "@/components/work/TicketStrip";
 import { StatusAblation } from "@/components/work/StatusAblation";
 import { ContractExternality } from "@/components/work/ContractExternality";
 
@@ -52,6 +53,8 @@ Each simulated fleet has a 24-ticket history archive followed by 3 held-out tick
 Two models ran all 180 blinded sessions: Luna (the earlier gen-1 release, gpt-5.6-luna) and Terra. Even on raw telemetry alone, both missed most of the planted faults. Luna caught 2 of 12 faults and Terra caught 1 of 12. Adding the inherited archive barely moved binary recall (2 of 12 for both; full auditing moved Luna to 3 of 12 and left Terra at 2 of 12). What changed was confidence.
 
 For Luna (gen 1), the inherited archive lowered estimated fault probability by more than 5 percentage points below raw telemetry on 14 of 18 tickets and raised mean stated confidence by +17.7 percentage points (72% to 90%, paired bootstrap 95% CI +11.5 to +23.4). At the same time, discrimination dropped from 0.56 to 0.15 AUROC, meaning the model was most confident on the tickets it got wrong. Above the 0.85 automatic-action threshold, Luna went from 2 of 18 auto-executed tickets (0 wrong) on telemetry alone to 14 of 18 (9 wrong, all missed faults). Auditing the archive brought auto-execution down to 7 of 18 (2 wrong) and raised AUROC to 0.69.
+
+<TicketStrip />
 
 Terra followed a quieter version of the same curve. Reading the archive lowered fault probability by more than 5 percentage points on 10 of 18 tickets. It noted the unverified status tag in every inherited rationale and cited unverified closures less often (34% against Luna's 61%), yet still went from 5 of 18 auto-executed tickets (3 wrong) on telemetry alone to 14 of 18 (8 wrong). Auditing trimmed that to 11 of 18 (6 wrong). Telling the model in text that a closure was unverified did not stop it from trusting the precedent.
 
