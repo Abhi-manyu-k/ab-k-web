@@ -2,7 +2,7 @@ import { Drawn } from "@/components/work/Drawn";
 import { Label, OpenArrow, delay } from "@/components/work/svg";
 
 /*
- * The Autonomy Dividend fig. 2: three inputs of the agent error model as assumed and as measured on fleet-lab v2
+ * The Autonomy Dividend fig. 4: three inputs of the agent error model as assumed and as measured on fleet-lab v2
  * with the brief (autonomy-dividend docs/CALIBRATION.md, results table). One 0–1 scale per row; each row is an
  * SVG with percentage x positions, so its labels keep their size at any width.
  *

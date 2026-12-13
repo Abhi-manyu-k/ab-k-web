@@ -238,3 +238,25 @@
     }
   }
 }
+
+/* Contract figure. Keep the native range input over the engraved scale. */
+.contract-fee::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 26px;
+  background: var(--color-signal);
+}
+
+.contract-fee::-moz-range-thumb {
+  width: 12px;
+  height: 26px;
+  border: none;
+  border-radius: 0;
+  background: var(--color-signal);
+}
+
+@media (forced-colors: active) {
+  .contract-fee {
+    appearance: auto;
+  }
+}

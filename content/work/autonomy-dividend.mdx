@@ -1,3 +1,4 @@
+import { ContractPricing } from "@/components/work/ContractPricing";
 import { MarginComparison } from "@/components/work/MarginComparison";
 import { Figure } from "@/components/work/Figure";
 import { ClassGrid } from "@/components/work/ClassGrid";
@@ -17,8 +18,8 @@ export const metadata = {
   kind: "Simulation study",
   status: "Published",
   started: "2026-11-15",
-  updated: "2026-12-12",
-  state: "Economic model v2 tested · original hypotheses provisional",
+  updated: "2026-12-13",
+  state: "Interactive contract simulator · Model v2 · original hypotheses provisional",
   metrics: [
     { value: "9", label: "classes of service action, each given its own level of autonomy" },
     { value: "$40k", label: "assumed annual subscription per machine that turned a provider loss into a gain in the simulation" },
@@ -51,17 +52,29 @@ I set a separate limit for each of nine tasks. For example, an agent can export 
 
 In the central scenario, the customer and provider together gain **$205,758 per machine per year** from supervised autonomy. Most of the gain comes from the value the model puts on recovering production time. The contract divides that gain between them.
 
-Take a fixed service fee. The customer saves $210,568 while the provider’s margin falls by $4,810. Now add a $40,000 annual digital subscription per machine. The customer saves $170,568 and the provider gains $35,190. The same machine comes back online at the same time in both cases.
+With a fixed service fee, the customer saves $210,568 while the provider’s margin falls by $4,810. A digital subscription can close that gap. Can you find a price that leaves both sides ahead in each scenario?
 
 <Figure
   n="2"
+  title="What would you charge?"
+  caption="Simulated changes per machine per year compared with human decisions under a fixed fee. The slider adds a subscription to that fee. Each scenario uses precomputed Model v2 results, rounded to the nearest dollar. Actual willingness to pay is unknown."
+>
+  <ContractPricing />
+</Figure>
+
+Try the same $40,000 subscription in all three scenarios. With frequent false alarms, lowering the price can leave both sides ahead. When experts are overloaded, even a free subscription leaves the customer worse off. The service itself has to improve.
+
+## How do the five contracts compare?
+
+I replayed the same repairs under five contracts. The chart returns to the central scenario and holds the digital subscription at $40,000. At that price the customer saves $170,568 and the provider gains $35,190.
+
+<Figure
+  n="3"
   title="Change in provider margin per machine per year"
   caption="Model v2 compares the capped policy with human decisions. Left of zero, the provider earns less. Right of zero, it earns more. The intervals for both uptime contracts cross zero, so the direction of those two changes is uncertain."
 >
   <MarginComparison />
 </Figure>
-
-The subscription price is an assumption. The chart shows how a fee moves money between two parties. Whether a customer would agree to pay it is an open question.
 
 ## How much depends on the assumptions?
 
@@ -86,7 +99,7 @@ The failed prediction, H7, is instructive. Short bursts of errors barely changed
 The agent's error model is calibrated on [fleet-lab](/work/fleet-lab), a benchmark of diagnosis agents on a simulated fleet where the right answer is known. The calibration moved three assumptions, all in the same direction: the base case was optimistic.
 
 <Figure
-  n="3"
+  n="4"
   title="Assumed and measured"
   caption="Three inputs of the agent error model, as first assumed and as measured on fleet-lab benchmark v2: 100 held-out cases, Claude Haiku 5.5 and Claude Sonnet 5.5 with a one-page domain brief. A confidence AUROC of 0.5 is chance."
 >
@@ -101,4 +114,4 @@ The study was specified as twelve work packages for AI coding agents, each with 
 
 ## Next
 
-The v2 economic model has been through sensitivity and stress tests. The original eight predictions still need their own full-scale check. If two assumed inputs explain 90% of the result, the plan calls for a shorter paper and a calculator so readers can try their own values.
+The full research simulator lets me vary 28 assumptions across six starting scenarios. The next step is to check the original eight predictions at full scale and identify which assumptions most need field measurements.
