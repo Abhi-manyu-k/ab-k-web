@@ -141,6 +141,46 @@ export default function AboutPage() {
               </ul>
             </Reveal>
           </div>
+
+          <Reveal
+            as="aside"
+            id="breast-cancer-research"
+            aria-labelledby="research-title"
+            className="rule mt-14 grid scroll-mt-20 gap-6 border-t pt-8 lg:mt-20 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:pt-12"
+          >
+            <div>
+              <p className="note flex items-center gap-3">
+                <span aria-hidden="true" className="h-px w-6 bg-signal" />
+                A personal note
+              </p>
+              <h2 id="research-title" className="serif mt-4 text-3xl text-ink lg:text-4xl">
+                Breast cancer <em>research.</em>
+              </h2>
+            </div>
+            <div className="space-y-4 text-pretty text-ink-2">
+              <p>
+                Breast cancer research matters to me. I volunteer my time to write software that helps researchers
+                evaluate AI on mammograms.
+              </p>
+              <p>
+                Someone on GitHub asked which of four images showed the left breast and which showed the right.
+                I checked those four, then built CMMD Preflight to look for missing labels and duplicate images
+                across all 5,202 mammograms in the dataset.
+              </p>
+              <p>
+                I’m now building SideProof to explore a related question. When only one breast has cancer, can a
+                model get credit for flagging the exam even if it gives the other breast a higher risk score?
+              </p>
+              <div className="flex flex-wrap gap-x-6 gap-y-4 pt-2 text-sm text-ink">
+                <a className="link" href="https://github.com/nyukat/mammography_metarepository/issues/33">
+                  The original question <span aria-hidden="true">↗</span>
+                </a>
+                <a className="link" href="https://github.com/Abhi-manyu-k/cmmd-preflight">
+                  CMMD Preflight <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
+          </Reveal>
         </Container>
       </section>
 
